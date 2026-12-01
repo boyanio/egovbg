@@ -1,11 +1,9 @@
 <script lang="ts">
   import { tick } from "svelte";
   import {
-    ID_TYPES,
     MAX_CHILDREN,
+    canReuseFirstOtherParent,
     RESIDENCIES,
-    formToText,
-    idNumberAttrs,
     newChild,
     newDeclarant,
     type FormData,
@@ -13,6 +11,7 @@
   import { fillPdf } from "./pdf";
   import Checkbox from "./lib/Checkbox.svelte";
   import EmployerSection from "./lib/EmployerSection.svelte";
+  import IdFields from "./lib/IdFields.svelte";
   import ChildSection from "./lib/ChildSection.svelte";
   import NameFields from "./lib/NameFields.svelte";
   import SelectField from "./lib/SelectField.svelte";
@@ -61,7 +60,7 @@
     error = "";
     busy = true;
     try {
-      saveFile(await fillPdf(formToText(data)), "filled.pdf");
+      saveFile(await fillPdf($state.snapshot(data)), "deklaracia-chl-22v.pdf");
     } catch (cause) {
       console.error(cause);
       error = "Възникна грешка при създаването на PDF файла. Моля, опитайте отново.";
@@ -74,7 +73,7 @@
 <main class="card">
   <header>
     <h1>Данъчни облекчения за деца</h1>
-    <p class="subtitle">Декларация по чл. 22в и чл. 22г от ЗДДФЛ</p>
+    <p class="subtitle">Декларация по чл. 22в от ЗДДФЛ</p>
   </header>
 
   <aside class="privacy">
@@ -93,20 +92,10 @@
     <fieldset>
       <legend>Данни за декларатора</legend>
 
-      <div class="row row-id">
-        <SelectField
-          label="Вид на идентификатора"
-          bind:value={data.declarant.idType}
-          options={ID_TYPES}
-          required
-        />
-        <TextField
-          label={data.declarant.idType}
-          bind:value={data.declarant.idNumber}
-          {...idNumberAttrs(data.declarant.idType)}
-          required
-        />
-      </div>
+      <IdFields
+        bind:idType={data.declarant.idType}
+        bind:idNumber={data.declarant.idNumber}
+      />
       <NameFields bind:person={data.declarant} autofill />
       <SelectField
         label="Местно лице на"
@@ -114,24 +103,6 @@
         options={RESIDENCIES}
         required
       />
-
-      <fieldset class="checks">
-        <legend>Към датата на подаване на декларацията пред работодателя</legend>
-        <Checkbox
-          label="Нямам публични задължения, подлежащи на принудително изпълнение"
-          bind:checked={data.declarant.noPublicDebts}
-          required
-        />
-        <Checkbox
-          label="Другият родител / приемен родител / близък или роднина няма да ползва облекчението за съответната данъчна година"
-          bind:checked={data.declarant.otherParentWontUse}
-          required
-        />
-        <Checkbox
-          label="Ще подам годишна данъчна декларация по чл. 50 от ЗДДФЛ"
-          bind:checked={data.declarant.willFileAnnualReturn}
-        />
-      </fieldset>
     </fieldset>
 
     <EmployerSection bind:employer={data.employer} bind:pending={employerPending} />
@@ -140,6 +111,7 @@
       <ChildSection
         bind:child={data.children[index]}
         number={index + 1}
+        canReuseOtherParent={canReuseFirstOtherParent(data.children, index)}
         onremove={index > 0 ? () => removeChild(index) : undefined}
       />
     {/each}
@@ -152,6 +124,25 @@
         Добави дете
       </button>
     {/if}
+
+    <fieldset class="checks declarations">
+      <legend>Към датата на подаване на декларацията пред работодателя</legend>
+      <Checkbox
+        label="Нямам публични задължения, подлежащи на принудително изпълнение"
+        bind:checked={data.declarant.noPublicDebts}
+        required
+      />
+      <Checkbox
+        label="Другият родител / приемен родител / близък или роднина няма да ползва облекчението за съответната данъчна година"
+        bind:checked={data.declarant.otherParentWontUse}
+        required
+      />
+      <hr class="separator" />
+      <Checkbox
+        label="Ще подам годишна данъчна декларация по чл. 50 от ЗДДФЛ"
+        bind:checked={data.declarant.willFileAnnualReturn}
+      />
+    </fieldset>
 
     <div class="confirm">
       <Checkbox

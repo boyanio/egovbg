@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { BASES, RESIDENCIES, tenDigitAttrs, type Child } from "./form";
+  import { BASES, RESIDENCIES, birthDateFromEgn, type Child, type OtherParentMode } from "./form";
   import Checkbox from "./Checkbox.svelte";
+  import DateField from "./DateField.svelte";
+  import IdFields from "./IdFields.svelte";
+  import OptionButtons from "./OptionButtons.svelte";
   import NameFields from "./NameFields.svelte";
   import SelectField from "./SelectField.svelte";
-  import TextField from "./TextField.svelte";
 
   type Props = {
     child: Child;
@@ -11,9 +13,33 @@
     number: number;
     /** When set, the section shows a "remove" button that calls it. */
     onremove?: () => void;
+    /** Offer to reuse child 1's other parent instead of entering one. */
+    canReuseOtherParent?: boolean;
   };
 
-  let { child = $bindable(), number, onremove }: Props = $props();
+  let { child = $bindable(), number, onremove, canReuseOtherParent = false }: Props = $props();
+
+  const today = new Date().toLocaleDateString("sv"); // yyyy-mm-dd in local time
+
+  const otherParentOptions = $derived<{ value: OtherParentMode; label: string }[]>([
+    { value: "fill", label: "Попълни" },
+    { value: "single", label: "Детето има само един родител" },
+    ...(canReuseOtherParent
+      ? [
+          {
+            value: "sameAsFirst" as const,
+            label: "Използвай информацията за родител от дете 1",
+          },
+        ]
+      : []),
+  ]);
+
+  // Child 1's parent can stop being reusable after this child has chosen it.
+  $effect(() => {
+    if (child.otherParentMode === "sameAsFirst" && !canReuseOtherParent) {
+      child.otherParentMode = "fill";
+    }
+  });
 </script>
 
 <section class="child">
@@ -30,9 +56,22 @@
     options={BASES}
     required
   />
-  <TextField label="ЕГН" bind:value={child.egn} {...tenDigitAttrs("ЕГН")} required />
+  <IdFields bind:idType={child.idType} bind:idNumber={child.idNumber} />
   <NameFields bind:person={child} />
-  <SelectField label="Местно лице на" bind:value={child.residency} options={RESIDENCIES} required />
+  <div class="row row-id">
+    {#if child.idType === "ЕГН"}
+      <!-- An ЕГН already contains the birth date, so it is shown but not asked for. -->
+      <DateField label="Дата на раждане" value={birthDateFromEgn(child.idNumber)} readonly />
+    {:else}
+      <DateField label="Дата на раждане" bind:value={child.birthDate} max={today} required />
+    {/if}
+    <SelectField
+      label="Местно лице на"
+      bind:value={child.residency}
+      options={RESIDENCIES}
+      required
+    />
+  </div>
   <Checkbox
     label="Детето не е настанено за отглеждане на пълна държавна издръжка в детски дом или в дом за медико-социални грижи за деца"
     bind:checked={child.notInStateCare}
@@ -41,13 +80,15 @@
 
   <fieldset class="sub">
     <legend>Данни за другия родител / приемен родител / настойник или попечител</legend>
-    <Checkbox label="Детето има само един родител" bind:checked={child.singleParent} />
-    {#if !child.singleParent}
-      <TextField
-        label="ЕГН"
-        bind:value={child.otherParent.egn}
-        {...tenDigitAttrs("ЕГН")}
-        required
+    <OptionButtons
+      label="Данни за другия родител"
+      options={otherParentOptions}
+      bind:value={child.otherParentMode}
+    />
+    {#if child.otherParentMode === "fill"}
+      <IdFields
+        bind:idType={child.otherParent.idType}
+        bind:idNumber={child.otherParent.idNumber}
       />
       <NameFields bind:person={child.otherParent} />
     {/if}

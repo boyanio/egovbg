@@ -252,8 +252,117 @@ legend {
   color: var(--error);
 }
 
+/* The declarant's statements, shown as their own block at the end of the form. */
+.checks.declarations {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+}
+
+/* A choice between a few options, shown as buttons (see OptionButtons.svelte). */
+.options {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 36rem) {
+  .options {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 0.9rem;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.option:hover {
+  border-color: var(--muted);
+}
+
+.option:has(input:checked) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-color: var(--accent);
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The radio button itself is hidden; the whole label acts as the button. */
+.option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.separator {
+  clear: both;
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
 .confirm {
-  margin-top: 1.5rem;
+  margin-top: 0;
+}
+
+/* A date typed as text, with a button that opens the browser's calendar. */
+.date-field {
+  position: relative;
+}
+
+.date-field .field input:not(:read-only) {
+  padding-right: 3rem;
+}
+
+.btn-calendar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.4rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border-radius: 8px;
+}
+
+.btn-calendar:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* Invisible native date input: only there so the calendar popup has an anchor. */
+.calendar-anchor {
+  position: absolute;
+  top: 3rem;
+  right: 0.4rem;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .req {
