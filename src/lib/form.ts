@@ -46,6 +46,11 @@ export interface Declarant extends PersonName {
   willFileAnnualReturn: boolean;
 }
 
+export interface Employer {
+  eik: string;
+  name: string;
+}
+
 export interface OtherParent extends PersonName {
   egn: string;
 }
@@ -63,7 +68,10 @@ export interface Child extends PersonName {
 
 export interface FormData {
   declarant: Declarant;
+  employer: Employer;
   children: Child[];
+  /** The declarant confirmed awareness of the liability for declaring false data. */
+  confirmed: boolean;
 }
 
 const emptyName = (): PersonName => ({ firstName: "", middleName: "", lastName: "" });
@@ -104,7 +112,7 @@ const fullName = (person: PersonName) =>
 const yesNo = (value: boolean) => (value ? "Да" : "Не");
 
 /** Temporary: lists the entered data as text until the fields are mapped onto the real form. */
-export function formToText({ declarant, children }: FormData): string {
+export function formToText({ declarant, employer, children }: FormData): string {
   const lines = [
     "ДАННИ ЗА ДЕКЛАРАТОРА",
     `${declarant.idType}: ${declarant.idNumber.trim()}`,
@@ -113,6 +121,10 @@ export function formToText({ declarant, children }: FormData): string {
     `Нямам публични задължения, подлежащи на принудително изпълнение: ${yesNo(declarant.noPublicDebts)}`,
     `Другият родител / приемен родител / близък или роднина няма да ползва облекчението за съответната данъчна година: ${yesNo(declarant.otherParentWontUse)}`,
     `Ще подам годишна данъчна декларация по чл. 50 от ЗДДФЛ: ${yesNo(declarant.willFileAnnualReturn)}`,
+    "",
+    "ДАННИ ЗА РАБОТОДАТЕЛЯ",
+    `ЕИК: ${employer.eik.trim()}`,
+    `Име: ${employer.name.trim()}`,
   ];
 
   children.forEach((child, index) => {

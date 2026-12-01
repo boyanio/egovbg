@@ -12,22 +12,29 @@
   } from "./lib/form";
   import { fillPdf } from "./pdf";
   import Checkbox from "./lib/Checkbox.svelte";
+  import EmployerSection from "./lib/EmployerSection.svelte";
   import ChildSection from "./lib/ChildSection.svelte";
   import NameFields from "./lib/NameFields.svelte";
   import SelectField from "./lib/SelectField.svelte";
   import TextField from "./lib/TextField.svelte";
 
-  const data: FormData = $state({ declarant: newDeclarant(), children: [newChild()] });
+  const data: FormData = $state({
+    declarant: newDeclarant(),
+    employer: { eik: "", name: "" },
+    children: [newChild()],
+    confirmed: false,
+  });
 
   let form: HTMLFormElement;
   let addChildButton = $state<HTMLButtonElement>();
   let busy = $state(false);
+  let employerPending = $state(false);
   let error = $state("");
 
   async function addChild() {
     data.children.push(newChild());
     await tick();
-    const section = form.querySelector<HTMLElement>(".child:last-of-type")!;
+    const section = [...form.querySelectorAll<HTMLElement>(".child")].at(-1)!;
     section.scrollIntoView({ behavior: "smooth", block: "start" });
     section.querySelector<HTMLElement>("select, input")?.focus({ preventScroll: true });
   }
@@ -127,6 +134,8 @@
       </fieldset>
     </fieldset>
 
+    <EmployerSection bind:employer={data.employer} bind:pending={employerPending} />
+
     {#each data.children as child, index (child.key)}
       <ChildSection
         bind:child={data.children[index]}
@@ -144,9 +153,17 @@
       </button>
     {/if}
 
+    <div class="confirm">
+      <Checkbox
+        label="Известно ми е, че за деклариране на неверни данни се носи наказателна отговорност по чл. 313 от Наказателния кодекс"
+        bind:checked={data.confirmed}
+        required
+      />
+    </div>
+
     <p class="hint"><span class="req" aria-hidden="true">*</span> Задължително поле</p>
 
-    <button type="submit" disabled={busy}>
+    <button type="submit" disabled={busy || employerPending}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M11 4h2v8.2l2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V4ZM5 18h14v2H5v-2Z" />
       </svg>

@@ -1,0 +1,40 @@
+/** ЕИК is 9 digits; branches and divisions use a 13-digit form that extends the 9-digit one. */
+export const EIK_PATTERN = "\\d{9}(\\d{4})?";
+
+const EIK_REGEX = new RegExp(`^${EIK_PATTERN}$`);
+
+export const isCompleteEik = (eik: string) => EIK_REGEX.test(eik);
+
+/**
+ * Company lookup endpoint; `/<ЕИК>` is appended to it.
+ *
+ * The Trade Register API does not allow cross-origin requests, so the browser
+ * cannot call it directly. The default path is forwarded to the register by the
+ * Vite dev/preview server (see vite.config.ts); a deployed site needs an
+ * equivalent forwarding rule, or VITE_EIK_LOOKUP_URL pointing at one.
+ */
+const LOOKUP_URL: string = import.meta.env.VITE_EIK_LOOKUP_URL ?? "/api/deeds";
+
+/**
+ * Looks up a company's name in the Bulgarian Trade Register.
+ * Resolves to `null` when the register has no company with this ЕИК, and
+ * rejects when the lookup itself fails.
+ */
+export async function lookupEmployerName(eik: string, signal?: AbortSignal): Promise<string | null> {
+  // The register is keyed by the 9-digit ЕИК of the company itself.
+  const response = await fetch(`${LOOKUP_URL}/${eik.slice(0, 9)}`, {
+    // The register translates the legal form (ЕАД → EAD) unless Bulgarian is requested.
+    headers: { Accept: "application/json", "Accept-Language": "bg" },
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(`Employer lookup failed: ${response.status} ${response.statusText}`);
+  }
+
+  // An unknown ЕИК is answered with 200 and an empty body.
+  const body = await response.text();
+  if (!body) return null;
+
+  const deed: { fullName?: string; companyName?: string } = JSON.parse(body);
+  return deed.fullName || deed.companyName || null;
+}

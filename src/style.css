@@ -236,6 +236,26 @@ legend {
   color: var(--error);
 }
 
+.field input:read-only {
+  background-color: color-mix(in srgb, var(--border) 35%, var(--field-bg));
+  cursor: default;
+}
+
+.field-note {
+  min-height: 1.3em;
+  margin: -0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.field-note.warn {
+  color: var(--error);
+}
+
+.confirm {
+  margin-top: 1.5rem;
+}
+
 .req {
   color: var(--error);
 }
@@ -346,7 +366,8 @@ button:disabled {
   clear: both;
 }
 
-.child {
+.child,
+.section {
   margin-top: 1.75rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--border);
