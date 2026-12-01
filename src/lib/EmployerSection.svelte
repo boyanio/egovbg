@@ -71,12 +71,7 @@
     title="ЕИК (9 или 13 цифри) или служебен номер от регистъра на НАП (10 цифри)"
     required
   />
-  <TextField
-    label="Име на работодателя"
-    bind:value={employer.name}
-    readonly={!typesName}
-    required={typesName}
-  />
+  <TextField label="Име на работодателя" bind:value={employer.name} readonly={!typesName} required={typesName} />
 
   <p class="field-note" class:warn={status === "manual"} aria-live="polite">
     {#if status === "loading"}

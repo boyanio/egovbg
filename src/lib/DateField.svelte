@@ -22,10 +22,7 @@
     if (!match) return "";
     const [day, month, year] = match.slice(1).map(Number);
     const date = new Date(Date.UTC(year, month - 1, day));
-    const isRealDate =
-      date.getUTCFullYear() === year &&
-      date.getUTCMonth() === month - 1 &&
-      date.getUTCDate() === day;
+    const isRealDate = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
     return isRealDate ? date.toISOString().slice(0, 10) : "";
   }
 

@@ -54,12 +54,7 @@
     {/if}
   </div>
 
-  <SelectField
-    label={`Към 31.12.${TAX_YEAR} г. съм`}
-    bind:value={child.basis}
-    options={BASES}
-    required
-  />
+  <SelectField label={`Към 31.12.${TAX_YEAR} г. съм`} bind:value={child.basis} options={BASES} required />
   <IdFields bind:idType={child.idType} bind:idNumber={child.idNumber} />
   <NameFields bind:person={child} />
   <div class="row row-id">
@@ -69,12 +64,7 @@
     {:else}
       <DateField label="Дата на раждане" bind:value={child.birthDate} max={today} required />
     {/if}
-    <SelectField
-      label="Местно лице на"
-      bind:value={child.residency}
-      options={RESIDENCIES}
-      required
-    />
+    <SelectField label="Местно лице на" bind:value={child.residency} options={RESIDENCIES} required />
   </div>
   <Checkbox
     label={`Към 31.12.${TAX_YEAR} г. детето не е настанено на пълна държавна издръжка в социална или интегрирана здравно-социална услуга за резидентна грижа, в дом за деца, лишени от родителска грижа, или в дом за медико-социални грижи за деца`}
@@ -84,16 +74,9 @@
 
   <fieldset class="sub">
     <legend>Данни за другия родител (приемен родител, близък или роднина)</legend>
-    <OptionButtons
-      label="Данни за другия родител"
-      options={otherParentOptions}
-      bind:value={child.otherParentMode}
-    />
+    <OptionButtons label="Данни за другия родител" options={otherParentOptions} bind:value={child.otherParentMode} />
     {#if child.otherParentMode === "fill"}
-      <IdFields
-        bind:idType={child.otherParent.idType}
-        bind:idNumber={child.otherParent.idNumber}
-      />
+      <IdFields bind:idType={child.otherParent.idType} bind:idNumber={child.otherParent.idNumber} />
       <NameFields bind:person={child.otherParent} />
     {/if}
   </fieldset>

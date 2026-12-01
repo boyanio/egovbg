@@ -6,8 +6,7 @@
     value: string;
   };
 
-  let { label, value = $bindable(), required = false, autocomplete = "off", ...rest }: Props =
-    $props();
+  let { label, value = $bindable(), required = false, autocomplete = "off", ...rest }: Props = $props();
   const id = $props.id();
 </script>
 

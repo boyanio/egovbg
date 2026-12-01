@@ -174,8 +174,7 @@ export function birthDateFromEgn(egn: string): string {
   const month = mm % 20;
 
   const date = new Date(Date.UTC(year, month - 1, day));
-  const isRealDate =
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  const isRealDate = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   return isRealDate ? date.toISOString().slice(0, 10) : "";
 }
 

@@ -109,12 +109,7 @@ class Pen {
   }
 
   /** Like `text`, but wraps onto as many lines as fit the cell before shrinking the font. */
-  paragraph(
-    value: string,
-    [left, right]: readonly number[],
-    [top, bottom]: Band,
-    maxSize: number,
-  ): void {
+  paragraph(value: string, [left, right]: readonly number[], [top, bottom]: Band, maxSize: number): void {
     value = value.trim();
     if (!value) return;
     const available = right - left - 2 * CELL_PADDING;
@@ -123,9 +118,7 @@ class Pen {
     for (let size = maxSize; ; size -= 0.25) {
       const lineHeight = size * 1.12;
       const lines = this.wrap(value, size, available);
-      const fits =
-        lines.length * lineHeight <= height &&
-        lines.every((line) => this.width(line, size) <= available);
+      const fits = lines.length * lineHeight <= height && lines.every((line) => this.width(line, size) <= available);
       if (!fits && size > MIN_FONT_SIZE) continue;
 
       const blockTop = top + (height - lines.length * lineHeight) / 2;
@@ -177,10 +170,7 @@ class Pen {
  * Downloads the template declaration, fills it in with `data` and returns the new PDF.
  */
 export async function fillPdf(data: FormData): Promise<Uint8Array> {
-  const [templateBytes, fontBytes] = await Promise.all([
-    fetchBytes(TEMPLATE_URL),
-    fetchBytes(fontUrl),
-  ]);
+  const [templateBytes, fontBytes] = await Promise.all([fetchBytes(TEMPLATE_URL), fetchBytes(fontUrl)]);
 
   const pdf = await PDFDocument.load(templateBytes);
   pdf.registerFontkit(fontkit);
@@ -198,30 +188,15 @@ export async function fillPdf(data: FormData): Promise<Uint8Array> {
 
   // Part I – declarant
   page1.characters(declarant.idNumber, DECLARANT.id.cells, DECLARANT.id.y, 11);
-  page1.characters(
-    ID_TYPE_CODES[declarant.idType] ?? "",
-    DECLARANT.idCode.cells,
-    DECLARANT.idCode.y,
-    11,
-  );
+  page1.characters(ID_TYPE_CODES[declarant.idType] ?? "", DECLARANT.idCode.cells, DECLARANT.idCode.y, 11);
   page1.names(declarant, DECLARANT.names.cells, DECLARANT.names.y, 9);
-  page1.tick(
-    declarant.residency === RESIDENCIES[0]
-      ? DECLARANT.residentOfBulgaria
-      : DECLARANT.residentOfOtherState,
-  );
+  page1.tick(declarant.residency === RESIDENCIES[0] ? DECLARANT.residentOfBulgaria : DECLARANT.residentOfOtherState);
   if (declarant.otherParentWontUse) page1.tick(DECLARANT.otherParentWontUse);
   if (declarant.noPublicDebts) {
     page1.tick(DECLARANT.noPublicDebts);
     // "Към …….. 20…. г." – the date the declaration is handed to the employer.
     const { dayAndMonth, year: yearSlot, y, baseline, size } = SUBMISSION_DATE;
-    page1.overwrite(
-      `${day}.${month}.`,
-      dayAndMonth,
-      y,
-      baseline,
-      size,
-    );
+    page1.overwrite(`${day}.${month}.`, dayAndMonth, y, baseline, size);
     page1.overwrite(year.slice(-2), yearSlot, y, baseline, size);
   }
   if (declarant.willFileAnnualReturn) page1.tick(DECLARANT.willFileAnnualReturn);
@@ -238,9 +213,7 @@ export async function fillPdf(data: FormData): Promise<Uint8Array> {
     // т. 6.5 is optional when 6.4 holds an ЕГН, but the date is known either way.
     const [year, month, day] = childBirthDate(child).split("-");
     if (day) page1.characters(day + month + year, table.birthDate.cells, table.birthDate.y, 8);
-    page1.tick(
-      child.residency === RESIDENCIES[0] ? table.residentOfBulgaria : table.residentOfOtherState,
-    );
+    page1.tick(child.residency === RESIDENCIES[0] ? table.residentOfBulgaria : table.residentOfOtherState);
     if (child.notInStateCare) page1.tick(table.notInStateCare);
 
     // т. 7 stays empty when the child has only one parent.
@@ -257,12 +230,7 @@ export async function fillPdf(data: FormData): Promise<Uint8Array> {
   });
 
   // Date next to the signature
-  pens[SIGNING_DATE.page].characters(
-    day + month + year,
-    SIGNING_DATE.cells,
-    SIGNING_DATE.y,
-    9,
-  );
+  pens[SIGNING_DATE.page].characters(day + month + year, SIGNING_DATE.cells, SIGNING_DATE.y, 9);
 
   return pdf.save();
 }

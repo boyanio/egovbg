@@ -1,14 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import {
-    MAX_CHILDREN,
-    RESIDENCIES,
-    TAX_YEAR,
-    newChild,
-    newDeclarant,
-    reuseOptions,
-    type FormData,
-  } from "./lib/form";
+  import { MAX_CHILDREN, RESIDENCIES, TAX_YEAR, newChild, newDeclarant, reuseOptions, type FormData } from "./lib/form";
   import { fillPdf } from "./pdf";
   import Checkbox from "./lib/Checkbox.svelte";
   import DateField from "./lib/DateField.svelte";
@@ -95,17 +87,9 @@
     <fieldset>
       <legend>Данни за декларатора</legend>
 
-      <IdFields
-        bind:idType={data.declarant.idType}
-        bind:idNumber={data.declarant.idNumber}
-      />
+      <IdFields bind:idType={data.declarant.idType} bind:idNumber={data.declarant.idNumber} />
       <NameFields bind:person={data.declarant} autofill />
-      <SelectField
-        label="Местно лице на"
-        bind:value={data.declarant.residency}
-        options={RESIDENCIES}
-        required
-      />
+      <SelectField label="Местно лице на" bind:value={data.declarant.residency} options={RESIDENCIES} required />
     </fieldset>
 
     <EmployerSection bind:employer={data.employer} bind:pending={employerPending} />
@@ -137,11 +121,7 @@
       />
 
       <hr class="separator" />
-      <DateField
-        label="Дата на представяне пред работодателя"
-        bind:value={data.submissionDate}
-        required
-      />
+      <DateField label="Дата на представяне пред работодателя" bind:value={data.submissionDate} required />
       <p class="choice-note">
         Отбележете поне едно от двете <span class="req" aria-hidden="true">*</span>
       </p>

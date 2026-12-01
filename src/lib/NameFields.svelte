@@ -18,11 +18,7 @@
     autocomplete={autofill ? "given-name" : "off"}
     required
   />
-  <TextField
-    label="Презиме"
-    bind:value={person.middleName}
-    autocomplete={autofill ? "additional-name" : "off"}
-  />
+  <TextField label="Презиме" bind:value={person.middleName} autocomplete={autofill ? "additional-name" : "off"} />
   <TextField
     label="Фамилно име"
     bind:value={person.lastName}
