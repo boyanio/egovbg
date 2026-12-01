@@ -69,7 +69,7 @@ svg {
 
 .card {
   width: 100%;
-  max-width: 42rem;
+  max-width: 48rem;
   padding: clamp(1.25rem, 5vw, 2.25rem);
   background: var(--surface);
   border: 1px solid var(--border);

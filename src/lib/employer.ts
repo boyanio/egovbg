@@ -10,14 +10,14 @@ export const isEmployerId = (value: string) => /^(\d{9}|\d{10}|\d{13})$/.test(va
 export const isEik = (value: string) => /^(\d{9}|\d{13})$/.test(value);
 
 /**
- * Company lookup endpoint; `/<ЕИК>` is appended to it.
+ * Company lookup endpoint; `?eik=<ЕИК>` is appended to it.
  *
  * The Trade Register API does not allow cross-origin requests, so the browser
- * cannot call it directly. The default path is forwarded to the register by the
- * Vite dev/preview server (see vite.config.ts); a deployed site needs an
- * equivalent forwarding rule, or VITE_EIK_LOOKUP_URL pointing at one.
+ * cannot call it directly. In development the default path is forwarded to the
+ * register by the Vite dev server (see vite.config.ts). Production builds set
+ * VITE_EIK_LOOKUP_URL (see .env.production) to the PHP proxy in api/employer-lookup.php.
  */
-const LOOKUP_URL: string = import.meta.env.VITE_EIK_LOOKUP_URL ?? "/api/deeds";
+const LOOKUP_URL: string = import.meta.env.VITE_EIK_LOOKUP_URL ?? "/api/employer-lookup";
 
 /**
  * Looks up a company's name in the Bulgarian Trade Register.
@@ -26,7 +26,7 @@ const LOOKUP_URL: string = import.meta.env.VITE_EIK_LOOKUP_URL ?? "/api/deeds";
  */
 export async function lookupEmployerName(eik: string, signal?: AbortSignal): Promise<string | null> {
   // The register is keyed by the 9-digit ЕИК of the company itself.
-  const response = await fetch(`${LOOKUP_URL}/${eik.slice(0, 9)}`, {
+  const response = await fetch(`${LOOKUP_URL}?eik=${eik.slice(0, 9)}`, {
     // The register translates the legal form (ЕАД → EAD) unless Bulgarian is requested.
     headers: { Accept: "application/json", "Accept-Language": "bg" },
     signal,
