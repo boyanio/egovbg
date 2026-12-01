@@ -59,8 +59,8 @@ export const DECLARANT = {
  * for the last two digits of the year. The dots are covered before writing.
  */
 export const SUBMISSION_DATE = {
-  // Includes the blank space on either side of the dots, so the date fits at full size.
-  dayAndMonth: [137.2, 162.2],
+  // Slightly wider than the dots, but leaving a gap to the words on either side.
+  dayAndMonth: [138.8, 161.4],
   year: [171.4, 181.6],
   /** Vertical extent of the dots to cover. */
   y: [334.0, 341.6],

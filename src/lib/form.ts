@@ -4,13 +4,20 @@ export const ID_TYPES = ["ЕГН", "ЛН", "ЛНЧ", "Служебен номе�
 
 export const RESIDENCIES = ["България", "Друга държава, членка на ЕС/ЕИП"] as const;
 
+/** The tax year the template declaration (Образец 2005) is issued for. */
+export const TAX_YEAR = 2026;
+
+/**
+ * "Декларирам, че към 31.12 съм …" – in the order of checkboxes 1–6 of the
+ * template, and worded like them.
+ */
 export const BASES = [
-  "Родител, който не е лишен от родителски права",
+  "Родител, който не е лишен от родителски права (извън последните два случая)",
   "Приемен родител",
   "Настойник или попечител",
-  "Член на семейството - роднина или близко лице",
-  "Родител, който не е получил упражняването на родителските права при развод",
-  "Родител, който не е получил упражняването на родителските права, когато между родителите няма сключен брак",
+  "Член на семейство на роднини или близки",
+  "Родител, на когото не е предоставено упражняването на родителските права в случаите на развод",
+  "Родител, на когото не е предоставено упражняването на родителските права в случаите, в които не е налице сключен брак между родителите",
 ] as const;
 
 /** Identifier types that are always exactly 10 digits. */
@@ -59,11 +66,12 @@ export interface OtherParent extends PersonName, Identifier {}
 
 /**
  * How the "other parent" part of a child's table is filled in:
- * - fill        – the user enters the other parent's data
- * - single      – the child has only one parent, so the part stays empty
- * - sameAsFirst – children 2 and 3 only: the other parent is the one entered for child 1
+ * - fill         – the user enters the other parent's data
+ * - single       – the child has only one parent, so the part stays empty
+ * - sameAsFirst  – children 2 and 3: the other parent is the one entered for child 1
+ * - sameAsSecond – child 3: the other parent is the one entered for child 2
  */
-export type OtherParentMode = "fill" | "single" | "sameAsFirst";
+export type OtherParentMode = "fill" | "single" | "sameAsFirst" | "sameAsSecond";
 
 export interface Child extends PersonName, Identifier {
   /** Stable identity for list rendering; not part of the form data. */
@@ -84,6 +92,11 @@ export interface FormData {
   declarant: Declarant;
   employer: Employer;
   children: Child[];
+  /**
+   * ISO date (yyyy-mm-dd) the declaration is signed and handed to the employer:
+   * printed in т. 6.1 and next to the signature.
+   */
+  submissionDate: string;
   /** The declarant confirmed awareness of the liability for declaring false data. */
   confirmed: boolean;
 }
@@ -119,15 +132,30 @@ export function newChild(): Child {
   };
 }
 
-/** Whether the child at `index` can point to child 1's other parent instead of repeating it. */
-export function canReuseFirstOtherParent(children: readonly Child[], index: number): boolean {
-  return index > 0 && children[0].otherParentMode !== "single";
+/** The mode that points to the other parent of child 1, child 2. */
+const REUSE_MODES = ["sameAsFirst", "sameAsSecond"] as const;
+
+export interface ReuseOption {
+  mode: OtherParentMode;
+  /** 1-based number of the child whose other parent would be reused. */
+  childNumber: number;
 }
 
-/** The child's other-parent choice, ignoring "sameAsFirst" where it is not available. */
+/**
+ * The earlier children whose other parent the child at `index` can point to
+ * instead of repeating the data: those for which the data was actually entered.
+ */
+export function reuseOptions(children: readonly Child[], index: number): ReuseOption[] {
+  return REUSE_MODES.slice(0, index).flatMap((mode, earlier) =>
+    children[earlier].otherParentMode === "fill" ? [{ mode, childNumber: earlier + 1 }] : [],
+  );
+}
+
+/** The child's other-parent choice, falling back to "fill" if it points to a parent that is not there. */
 export function otherParentMode(children: readonly Child[], index: number): OtherParentMode {
   const mode = children[index].otherParentMode;
-  return mode === "sameAsFirst" && !canReuseFirstOtherParent(children, index) ? "fill" : mode;
+  if (mode === "fill" || mode === "single") return mode;
+  return reuseOptions(children, index).some((option) => option.mode === mode) ? mode : "fill";
 }
 
 /**

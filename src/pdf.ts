@@ -21,7 +21,6 @@ import {
 const TEMPLATE_URL = `${import.meta.env.BASE_URL}template-2005-2026.pdf`;
 
 const INK = rgb(0, 0, 0);
-const twoDigits = (value: number) => String(value).padStart(2, "0");
 /** Height of a capital letter or digit relative to the font size (DejaVu Sans). */
 const CAP_HEIGHT = 0.73;
 /** Space kept between text and the cell border. */
@@ -176,9 +175,8 @@ class Pen {
 
 /**
  * Downloads the template declaration, fills it in with `data` and returns the new PDF.
- * `today` is printed as the date of signing and of handing the declaration to the employer.
  */
-export async function fillPdf(data: FormData, today = new Date()): Promise<Uint8Array> {
+export async function fillPdf(data: FormData): Promise<Uint8Array> {
   const [templateBytes, fontBytes] = await Promise.all([
     fetchBytes(TEMPLATE_URL),
     fetchBytes(fontUrl),
@@ -191,6 +189,8 @@ export async function fillPdf(data: FormData, today = new Date()): Promise<Uint8
   const [page1] = pens;
 
   const { declarant, employer, children } = data;
+  // The date of signing and of handing the declaration to the employer.
+  const [year = "", month = "", day = ""] = data.submissionDate.split("-");
 
   // Employer
   page1.paragraph(employer.name, EMPLOYER.name.x, EMPLOYER.name.y, 7);
@@ -214,15 +214,15 @@ export async function fillPdf(data: FormData, today = new Date()): Promise<Uint8
   if (declarant.noPublicDebts) {
     page1.tick(DECLARANT.noPublicDebts);
     // "Към …….. 20…. г." – the date the declaration is handed to the employer.
-    const { dayAndMonth, year, y, baseline, size } = SUBMISSION_DATE;
+    const { dayAndMonth, year: yearSlot, y, baseline, size } = SUBMISSION_DATE;
     page1.overwrite(
-      `${twoDigits(today.getDate())}.${twoDigits(today.getMonth() + 1)}.`,
+      `${day}.${month}.`,
       dayAndMonth,
       y,
       baseline,
       size,
     );
-    page1.overwrite(twoDigits(today.getFullYear() % 100), year, y, baseline, size);
+    page1.overwrite(year.slice(-2), yearSlot, y, baseline, size);
   }
   if (declarant.willFileAnnualReturn) page1.tick(DECLARANT.willFileAnnualReturn);
 
@@ -247,8 +247,8 @@ export async function fillPdf(data: FormData, today = new Date()): Promise<Uint8
     const mode = otherParentMode(children, index);
     if (mode === "single") return;
     const pen = pens[table.otherParent.page];
-    if (mode === "sameAsFirst" && table.otherParent.sameAsEarlierTable) {
-      // The form asks to tick this box instead of repeating the person from Таблица 1.
+    if (mode !== "fill" && table.otherParent.sameAsEarlierTable) {
+      // The form asks to tick this box instead of repeating a person from an earlier table.
       pen.tick(table.otherParent.sameAsEarlierTable);
     } else {
       pen.names(child.otherParent, table.otherParent.names, table.otherParent.y, 8);
@@ -258,7 +258,7 @@ export async function fillPdf(data: FormData, today = new Date()): Promise<Uint8
 
   // Date next to the signature
   pens[SIGNING_DATE.page].characters(
-    twoDigits(today.getDate()) + twoDigits(today.getMonth() + 1) + today.getFullYear(),
+    day + month + year,
     SIGNING_DATE.cells,
     SIGNING_DATE.y,
     9,

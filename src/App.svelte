@@ -2,14 +2,16 @@
   import { tick } from "svelte";
   import {
     MAX_CHILDREN,
-    canReuseFirstOtherParent,
     RESIDENCIES,
+    TAX_YEAR,
     newChild,
     newDeclarant,
+    reuseOptions,
     type FormData,
   } from "./lib/form";
   import { fillPdf } from "./pdf";
   import Checkbox from "./lib/Checkbox.svelte";
+  import DateField from "./lib/DateField.svelte";
   import EmployerSection from "./lib/EmployerSection.svelte";
   import IdFields from "./lib/IdFields.svelte";
   import ChildSection from "./lib/ChildSection.svelte";
@@ -21,6 +23,7 @@
     declarant: newDeclarant(),
     employer: { eik: "", name: "" },
     children: [newChild()],
+    submissionDate: new Date().toLocaleDateString("sv"), // today, as yyyy-mm-dd in local time
     confirmed: false,
   });
 
@@ -111,7 +114,7 @@
       <ChildSection
         bind:child={data.children[index]}
         number={index + 1}
-        canReuseOtherParent={canReuseFirstOtherParent(data.children, index)}
+        reuse={reuseOptions(data.children, index)}
         onremove={index > 0 ? () => removeChild(index) : undefined}
       />
     {/each}
@@ -126,31 +129,42 @@
     {/if}
 
     <fieldset class="checks declarations">
-      <legend>Към датата на подаване на декларацията пред работодателя</legend>
+      <legend>Декларации</legend>
       <Checkbox
-        label="Нямам публични задължения, подлежащи на принудително изпълнение"
-        bind:checked={data.declarant.noPublicDebts}
-        required
-      />
-      <Checkbox
-        label="Другият родител / приемен родител / близък или роднина няма да ползва облекчението за съответната данъчна година"
+        label={`Известно ми е, че мога да ползвам данъчното облекчение за деца, при условие че другият родител, съответно другият приемен родител, близък или роднина, няма да ползва намалението за ${TAX_YEAR} г.`}
         bind:checked={data.declarant.otherParentWontUse}
         required
       />
+
+      <hr class="separator" />
+      <DateField
+        label="Дата на представяне пред работодателя"
+        bind:value={data.submissionDate}
+        required
+      />
+      <p class="choice-note">
+        Отбележете поне едно от двете <span class="req" aria-hidden="true">*</span>
+      </p>
+      <Checkbox
+        label="Към тази дата нямам подлежащи на принудително изпълнение публични задължения"
+        bind:checked={data.declarant.noPublicDebts}
+        required={!data.declarant.willFileAnnualReturn}
+        asterisk={false}
+      />
+      <Checkbox
+        label="Ще подавам годишна данъчна декларация по чл. 50 от ЗДДФЛ"
+        bind:checked={data.declarant.willFileAnnualReturn}
+        required={!data.declarant.noPublicDebts}
+        asterisk={false}
+      />
+
       <hr class="separator" />
       <Checkbox
-        label="Ще подам годишна данъчна декларация по чл. 50 от ЗДДФЛ"
-        bind:checked={data.declarant.willFileAnnualReturn}
-      />
-    </fieldset>
-
-    <div class="confirm">
-      <Checkbox
-        label="Известно ми е, че за деклариране на неверни данни се носи наказателна отговорност по чл. 313 от Наказателния кодекс"
+        label="Известно ми е, че за деклариране на неверни данни се носи наказателна отговорност по Наказателния кодекс"
         bind:checked={data.confirmed}
         required
       />
-    </div>
+    </fieldset>
 
     <p class="hint"><span class="req" aria-hidden="true">*</span> Задължително поле</p>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { EIK_PATTERN, isCompleteEik, lookupEmployerName } from "./employer";
+  import { EMPLOYER_ID_PATTERN, isEik, isEmployerId, lookupEmployerName } from "./employer";
   import type { Employer } from "./form";
   import TextField from "./TextField.svelte";
 
@@ -16,9 +16,11 @@
    * loading – lookup in progress
    * found   – name filled in from the register
    * manual  – lookup found nothing or failed, so the user types the name
+   * typed   – a НАП service number, which cannot be looked up; the user types the name
    */
-  let status = $state<"idle" | "loading" | "found" | "manual">("idle");
+  let status = $state<"idle" | "loading" | "found" | "manual" | "typed">("idle");
   let lookup: AbortController | undefined;
+  const typesName = $derived(status === "manual" || status === "typed");
 
   $effect(() => {
     pending = status === "loading";
@@ -29,8 +31,12 @@
 
     lookup?.abort();
     employer.name = "";
-    if (!isCompleteEik(eik)) {
+    if (!isEmployerId(eik)) {
       status = "idle";
+      return;
+    }
+    if (!isEik(eik)) {
+      status = "typed";
       return;
     }
 
@@ -56,20 +62,20 @@
   </div>
 
   <TextField
-    label="ЕИК"
+    label="ЕИК / Служебен № от НАП"
     bind:value={employer.eik}
     oninput={onEikInput}
     inputmode="numeric"
     maxlength={13}
-    pattern={EIK_PATTERN}
-    title="ЕИК трябва да съдържа 9 или 13 цифри"
+    pattern={EMPLOYER_ID_PATTERN}
+    title="ЕИК (9 или 13 цифри) или служебен номер от регистъра на НАП (10 цифри)"
     required
   />
   <TextField
     label="Име на работодателя"
     bind:value={employer.name}
-    readonly={status !== "manual"}
-    required={status === "manual"}
+    readonly={!typesName}
+    required={typesName}
   />
 
   <p class="field-note" class:warn={status === "manual"} aria-live="polite">
@@ -77,6 +83,8 @@
       Търсене в Търговския регистър…
     {:else if status === "manual"}
       Не открихме името автоматично. Моля, въведете го ръчно.
+    {:else if status === "typed"}
+      За служебен номер от НАП името се въвежда ръчно.
     {:else if status === "idle"}
       Името се попълва автоматично от Търговския регистър по въведения ЕИК.
     {/if}

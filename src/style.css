@@ -314,6 +314,16 @@ legend {
   pointer-events: none;
 }
 
+.checks > * {
+  clear: both;
+}
+
+.choice-note {
+  margin: 0.25rem 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .separator {
   clear: both;
   margin: 1rem 0;

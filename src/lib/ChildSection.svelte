@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { BASES, RESIDENCIES, birthDateFromEgn, type Child, type OtherParentMode } from "./form";
+  import {
+    BASES,
+    RESIDENCIES,
+    TAX_YEAR,
+    birthDateFromEgn,
+    type Child,
+    type OtherParentMode,
+    type ReuseOption,
+  } from "./form";
   import Checkbox from "./Checkbox.svelte";
   import DateField from "./DateField.svelte";
   import IdFields from "./IdFields.svelte";
@@ -13,30 +21,26 @@
     number: number;
     /** When set, the section shows a "remove" button that calls it. */
     onremove?: () => void;
-    /** Offer to reuse child 1's other parent instead of entering one. */
-    canReuseOtherParent?: boolean;
+    /** Earlier children whose other parent can be reused instead of entering one. */
+    reuse?: ReuseOption[];
   };
 
-  let { child = $bindable(), number, onremove, canReuseOtherParent = false }: Props = $props();
+  let { child = $bindable(), number, onremove, reuse = [] }: Props = $props();
 
   const today = new Date().toLocaleDateString("sv"); // yyyy-mm-dd in local time
 
   const otherParentOptions = $derived<{ value: OtherParentMode; label: string }[]>([
     { value: "fill", label: "Попълни" },
     { value: "single", label: "Детето има само един родител" },
-    ...(canReuseOtherParent
-      ? [
-          {
-            value: "sameAsFirst" as const,
-            label: "Използвай информацията за родител от дете 1",
-          },
-        ]
-      : []),
+    ...reuse.map(({ mode, childNumber }) => ({
+      value: mode,
+      label: `Използвай информацията за родител от дете ${childNumber}`,
+    })),
   ]);
 
-  // Child 1's parent can stop being reusable after this child has chosen it.
+  // An earlier child's parent can stop being reusable after this child has chosen it.
   $effect(() => {
-    if (child.otherParentMode === "sameAsFirst" && !canReuseOtherParent) {
+    if (!otherParentOptions.some((option) => option.value === child.otherParentMode)) {
       child.otherParentMode = "fill";
     }
   });
@@ -51,7 +55,7 @@
   </div>
 
   <SelectField
-    label="Основание за ползване на облекчението"
+    label={`Към 31.12.${TAX_YEAR} г. съм`}
     bind:value={child.basis}
     options={BASES}
     required
@@ -73,13 +77,13 @@
     />
   </div>
   <Checkbox
-    label="Детето не е настанено за отглеждане на пълна държавна издръжка в детски дом или в дом за медико-социални грижи за деца"
+    label={`Към 31.12.${TAX_YEAR} г. детето не е настанено на пълна държавна издръжка в социална или интегрирана здравно-социална услуга за резидентна грижа, в дом за деца, лишени от родителска грижа, или в дом за медико-социални грижи за деца`}
     bind:checked={child.notInStateCare}
     required
   />
 
   <fieldset class="sub">
-    <legend>Данни за другия родител / приемен родител / настойник или попечител</legend>
+    <legend>Данни за другия родител (приемен родител, близък или роднина)</legend>
     <OptionButtons
       label="Данни за другия родител"
       options={otherParentOptions}

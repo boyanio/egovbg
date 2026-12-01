@@ -1,9 +1,13 @@
-/** ЕИК is 9 digits; branches and divisions use a 13-digit form that extends the 9-digit one. */
-export const EIK_PATTERN = "\\d{9}(\\d{4})?";
+/**
+ * The employer is identified by an ЕИК (9 digits, or 13 for a branch or
+ * division) or by a 10-digit service number from the НАП register.
+ */
+export const EMPLOYER_ID_PATTERN = "\\d{9}|\\d{10}|\\d{13}";
 
-const EIK_REGEX = new RegExp(`^${EIK_PATTERN}$`);
+export const isEmployerId = (value: string) => /^(\d{9}|\d{10}|\d{13})$/.test(value);
 
-export const isCompleteEik = (eik: string) => EIK_REGEX.test(eik);
+/** Only an ЕИК can be looked up in the Trade Register. */
+export const isEik = (value: string) => /^(\d{9}|\d{13})$/.test(value);
 
 /**
  * Company lookup endpoint; `/<ЕИК>` is appended to it.
