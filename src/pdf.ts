@@ -9,8 +9,8 @@ const TEMPLATE_URL = `${import.meta.env.BASE_URL}template.pdf`;
 
 /** Where the text goes on the first page, in PDF points from the bottom-left corner. */
 const TEXT_POSITION = { x: 72, y: 700 };
-const FONT_SIZE = 11;
-const LINE_HEIGHT = 18;
+const FONT_SIZE = 9;
+const LINE_HEIGHT = 13;
 const MAX_WIDTH = 450;
 
 async function fetchBytes(url: string): Promise<ArrayBuffer> {

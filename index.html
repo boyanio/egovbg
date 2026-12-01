@@ -140,6 +140,99 @@
           </fieldset>
         </fieldset>
 
+        <div id="children"></div>
+
+        <button id="addChild" type="button" class="btn-secondary">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z" />
+          </svg>
+          Добави дете
+        </button>
+
+        <template id="childTemplate">
+          <section class="child">
+            <div class="section-head">
+              <h2>Данни за дете <span class="child-no">1</span></h2>
+              <button type="button" class="btn-remove">Премахни</button>
+            </div>
+
+            <div class="field">
+              <label for="basis">Основание за ползване на облекчението <span class="req" aria-hidden="true">*</span></label>
+              <select id="basis" name="basis" required>
+                <option selected>Родител, който не е лишен от родителски права</option>
+                <option>Приемен родител</option>
+                <option>Настойник или попечител</option>
+                <option>Член на семейството - роднина или близко лице</option>
+                <option>Родител, който не е получил упражняването на родителските права при развод</option>
+                <option>Родител, който не е получил упражняването на родителските права, когато между родителите няма сключен брак</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="egn">ЕГН <span class="req" aria-hidden="true">*</span></label>
+              <input id="egn" name="egn" type="text" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="10" pattern="\d{10}" title="ЕГН трябва да съдържа точно 10 цифри" required />
+            </div>
+
+            <div class="row row-names">
+              <div class="field">
+                <label for="childFirstName">Собствено име <span class="req" aria-hidden="true">*</span></label>
+                <input id="childFirstName" name="childFirstName" type="text" placeholder=" " autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="childMiddleName">Презиме</label>
+                <input id="childMiddleName" name="childMiddleName" type="text" placeholder=" " autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="childLastName">Фамилно име <span class="req" aria-hidden="true">*</span></label>
+                <input id="childLastName" name="childLastName" type="text" placeholder=" " autocomplete="off" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="childResidency">Местно лице на <span class="req" aria-hidden="true">*</span></label>
+              <select id="childResidency" name="childResidency" required>
+                <option selected>България</option>
+                <option>Друга държава, членка на ЕС/ЕИП</option>
+              </select>
+            </div>
+
+            <label class="check">
+              <input type="checkbox" name="notInStateCare" required />
+              <span>Детето не е настанено за отглеждане на пълна държавна издръжка в детски дом или в дом за медико-социални грижи за деца <span class="req" aria-hidden="true">*</span></span>
+            </label>
+
+            <fieldset class="sub">
+              <legend>Данни за другия родител / приемен родител / настойник или попечител</legend>
+              <label class="check">
+                <input type="checkbox" name="singleParent" />
+                <span>Детето има само един родител</span>
+              </label>
+              <fieldset class="other-parent">
+                <div class="field">
+                  <label for="otherEgn">ЕГН <span class="req" aria-hidden="true">*</span></label>
+                  <input id="otherEgn" name="otherEgn" type="text" placeholder=" " autocomplete="off" inputmode="numeric" maxlength="10" pattern="\d{10}" title="ЕГН трябва да съдържа точно 10 цифри" required />
+                </div>
+
+                <div class="row row-names">
+                  <div class="field">
+                    <label for="otherFirstName">Собствено име <span class="req" aria-hidden="true">*</span></label>
+                    <input id="otherFirstName" name="otherFirstName" type="text" placeholder=" " autocomplete="off" required />
+                  </div>
+                  <div class="field">
+                    <label for="otherMiddleName">Презиме</label>
+                    <input id="otherMiddleName" name="otherMiddleName" type="text" placeholder=" " autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="otherLastName">Фамилно име <span class="req" aria-hidden="true">*</span></label>
+                    <input id="otherLastName" name="otherLastName" type="text" placeholder=" " autocomplete="off" required />
+                  </div>
+                </div>
+
+              </fieldset>
+            </fieldset>
+          </section>
+        </template>
+
         <p class="hint">
           <span class="req" aria-hidden="true">*</span> Задължително поле
         </p>

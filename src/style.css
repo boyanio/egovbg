@@ -237,13 +237,15 @@ legend {
   color: var(--error);
 }
 
-.checks {
+.checks,
+.sub {
   margin-top: 0.75rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--border);
 }
 
-.checks legend {
+.checks legend,
+.sub legend {
   float: left;
   width: 100%;
   margin-bottom: 0.75rem;
@@ -335,6 +337,62 @@ button:active {
 button:disabled {
   opacity: 0.6;
   cursor: progress;
+}
+
+.sub > * {
+  clear: both;
+}
+
+.child {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+/* The first child is mandatory, so it cannot be removed. */
+.child:first-child .btn-remove {
+  display: none;
+}
+
+.btn-remove,
+.btn-secondary {
+  margin-top: 0;
+  font-size: 0.95rem;
+  color: var(--accent);
+  background: transparent;
+}
+
+.btn-remove {
+  padding: 0.3rem 0.6rem;
+  color: var(--error);
+  border-radius: 8px;
+}
+
+.btn-remove:hover {
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+}
+
+.btn-secondary {
+  margin-top: 1rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px dashed var(--accent);
+}
+
+.btn-secondary:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
