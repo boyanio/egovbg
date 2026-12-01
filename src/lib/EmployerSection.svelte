@@ -55,24 +55,22 @@
     <h2>Данни за работодателя</h2>
   </div>
 
-  <div class="row row-id">
-    <TextField
-      label="ЕИК"
-      bind:value={employer.eik}
-      oninput={onEikInput}
-      inputmode="numeric"
-      maxlength={13}
-      pattern={EIK_PATTERN}
-      title="ЕИК трябва да съдържа 9 или 13 цифри"
-      required
-    />
-    <TextField
-      label="Име на работодателя"
-      bind:value={employer.name}
-      readonly={status !== "manual"}
-      required={status === "manual"}
-    />
-  </div>
+  <TextField
+    label="ЕИК"
+    bind:value={employer.eik}
+    oninput={onEikInput}
+    inputmode="numeric"
+    maxlength={13}
+    pattern={EIK_PATTERN}
+    title="ЕИК трябва да съдържа 9 или 13 цифри"
+    required
+  />
+  <TextField
+    label="Име на работодателя"
+    bind:value={employer.name}
+    readonly={status !== "manual"}
+    required={status === "manual"}
+  />
 
   <p class="field-note" class:warn={status === "manual"} aria-live="polite">
     {#if status === "loading"}

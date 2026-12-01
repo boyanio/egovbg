@@ -5,7 +5,7 @@ import fontkit from "@pdf-lib/fontkit";
 import fontUrl from "dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url";
 
 /** The static PDF, served from public/. */
-const TEMPLATE_URL = `${import.meta.env.BASE_URL}template.pdf`;
+const TEMPLATE_URL = `${import.meta.env.BASE_URL}template-2005-2026.pdf`;
 
 /** Where the text goes on the first page, in PDF points from the bottom-left corner. */
 const TEXT_POSITION = { x: 72, y: 700 };
