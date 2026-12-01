@@ -9,7 +9,9 @@ const TEMPLATE_URL = `${import.meta.env.BASE_URL}template.pdf`;
 
 /** Where the text goes on the first page, in PDF points from the bottom-left corner. */
 const TEXT_POSITION = { x: 72, y: 700 };
-const FONT_SIZE = 14;
+const FONT_SIZE = 11;
+const LINE_HEIGHT = 18;
+const MAX_WIDTH = 450;
 
 async function fetchBytes(url: string): Promise<ArrayBuffer> {
   const response = await fetch(url);
@@ -19,7 +21,7 @@ async function fetchBytes(url: string): Promise<ArrayBuffer> {
   return response.arrayBuffer();
 }
 
-/** Downloads the template PDF, prints `text` on its first page and returns the new PDF. */
+/** Downloads the template PDF, prints `text` (may be multi-line) on its first page and returns the new PDF. */
 export async function fillPdf(text: string): Promise<Uint8Array> {
   const [templateBytes, fontBytes] = await Promise.all([
     fetchBytes(TEMPLATE_URL),
@@ -33,6 +35,8 @@ export async function fillPdf(text: string): Promise<Uint8Array> {
   pdf.getPage(0).drawText(text, {
     ...TEXT_POSITION,
     size: FONT_SIZE,
+    lineHeight: LINE_HEIGHT,
+    maxWidth: MAX_WIDTH,
     font,
     color: rgb(0, 0, 0),
   });

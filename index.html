@@ -11,7 +11,7 @@
     <main class="card">
       <header>
         <h1>Данъчни облекчения за деца</h1>
-        <p class="subtitle">Декларации по чл. 22в и чл. 22г от ЗДДФЛ</p>
+        <p class="subtitle">Декларация по чл. 22в и чл. 22г от ЗДДФЛ</p>
       </header>
 
       <aside class="privacy">
@@ -28,14 +28,118 @@
       </aside>
 
       <form id="form">
-        <label for="text">Текст</label>
-        <input
-          id="text"
-          type="text"
-          placeholder="Въведете текст за отпечатване върху документа"
-          autocomplete="off"
-          required
-        />
+        <fieldset>
+          <legend>Данни за декларатора</legend>
+
+          <div class="row row-id">
+            <div class="field">
+              <label for="idType"
+                >Вид на идентификатора
+                <span class="req" aria-hidden="true">*</span></label
+              >
+              <select id="idType" name="idType" required>
+                <option selected>ЕГН</option>
+                <option>ЛН</option>
+                <option>ЛНЧ</option>
+                <option>Служебен номер</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="idNumber"
+                ><span id="idNumberLabel">ЕГН</span>
+                <span class="req" aria-hidden="true">*</span></label
+              >
+              <input
+                id="idNumber"
+                name="idNumber"
+                type="text"
+                autocomplete="off"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="row row-names">
+            <div class="field">
+              <label for="firstName"
+                >Собствено име
+                <span class="req" aria-hidden="true">*</span></label
+              >
+              <input
+                id="firstName"
+                name="firstName"
+                type="text"
+                autocomplete="given-name"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="middleName">Презиме</label>
+              <input
+                id="middleName"
+                name="middleName"
+                type="text"
+                autocomplete="additional-name"
+              />
+            </div>
+            <div class="field">
+              <label for="lastName"
+                >Фамилно име
+                <span class="req" aria-hidden="true">*</span></label
+              >
+              <input
+                id="lastName"
+                name="lastName"
+                type="text"
+                autocomplete="family-name"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="residency"
+              >Местно лице на
+              <span class="req" aria-hidden="true">*</span></label
+            >
+            <select id="residency" name="residency" required>
+              <option selected>България</option>
+              <option>Друга държава, членка на ЕС/ЕИП</option>
+            </select>
+          </div>
+
+          <fieldset class="checks">
+            <legend>
+              Към датата на подаване на декларацията пред работодателя
+            </legend>
+            <label class="check">
+              <input type="checkbox" name="noPublicDebts" required />
+              <span
+                >Нямам публични задължения, подлежащи на принудително изпълнение
+                <span class="req" aria-hidden="true">*</span></span
+              >
+            </label>
+            <label class="check">
+              <input type="checkbox" name="otherParentWontUse" required />
+              <span
+                >Другият родител / приемен родител / близък или роднина няма да
+                ползва облекчението за съответната данъчна година
+                <span class="req" aria-hidden="true">*</span></span
+              >
+            </label>
+            <label class="check">
+              <input type="checkbox" name="willFileAnnualReturn" />
+              <span
+                >Ще подам годишна данъчна декларация по чл. 50 от ЗДДФЛ</span
+              >
+            </label>
+          </fieldset>
+        </fieldset>
+
+        <p class="hint">
+          <span class="req" aria-hidden="true">*</span> Задължително поле
+        </p>
+
         <button id="submit" type="submit">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
