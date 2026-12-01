@@ -4,21 +4,8 @@ import fontkit from "@pdf-lib/fontkit";
 // the built-in PDF fonts only cover Latin-1.
 import fontUrl from "dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url";
 import { BASES, RESIDENCIES, childBirthDate, otherParentMode, type FormData, type PersonName } from "./lib/form";
-import {
-  CHECKBOX_SIZE,
-  CHILD_TABLES,
-  DECLARANT,
-  EMPLOYER,
-  ID_TYPE_CODES,
-  SIGNING_DATE,
-  SUBMISSION_DATE,
-  type Band,
-  type Columns,
-  type Point,
-} from "./pdfLayout";
-
-/** The static PDF, served from public/. */
-const TEMPLATE_URL = `${import.meta.env.BASE_URL}template-2005-2026.pdf`;
+import { DECLARATIONS, type DeclarationKind } from "./lib/declarations";
+import { CHECKBOX_SIZE, ID_TYPE_CODES, type Band, type Columns, type Point } from "./pdfLayout";
 
 const INK = rgb(0, 0, 0);
 /** Height of a capital letter or digit relative to the font size (DejaVu Sans). */
@@ -167,10 +154,14 @@ class Pen {
 }
 
 /**
- * Downloads the template declaration, fills it in with `data` and returns the new PDF.
+ * Downloads the template of the `kind` declaration, fills it in with `data` and
+ * returns the new PDF.
  */
-export async function fillPdf(data: FormData): Promise<Uint8Array> {
-  const [templateBytes, fontBytes] = await Promise.all([fetchBytes(TEMPLATE_URL), fetchBytes(fontUrl)]);
+export async function fillPdf(kind: DeclarationKind, data: FormData): Promise<Uint8Array> {
+  const { layout } = DECLARATIONS[kind];
+  // The static template PDFs are served from public/.
+  const templateUrl = `${import.meta.env.BASE_URL}${layout.template}`;
+  const [templateBytes, fontBytes] = await Promise.all([fetchBytes(templateUrl), fetchBytes(fontUrl)]);
 
   const pdf = await PDFDocument.load(templateBytes);
   pdf.registerFontkit(fontkit);
@@ -183,27 +174,28 @@ export async function fillPdf(data: FormData): Promise<Uint8Array> {
   const [year = "", month = "", day = ""] = data.submissionDate.split("-");
 
   // Employer
-  page1.paragraph(employer.name, EMPLOYER.name.x, EMPLOYER.name.y, 7);
-  page1.characters(employer.eik, EMPLOYER.eik.cells, EMPLOYER.eik.y, 9);
+  page1.paragraph(employer.name, layout.employer.name.x, layout.employer.name.y, 7);
+  page1.characters(employer.eik, layout.employer.eik.cells, layout.employer.eik.y, 9);
 
   // Part I – declarant
-  page1.characters(declarant.idNumber, DECLARANT.id.cells, DECLARANT.id.y, 11);
-  page1.characters(ID_TYPE_CODES[declarant.idType] ?? "", DECLARANT.idCode.cells, DECLARANT.idCode.y, 11);
-  page1.names(declarant, DECLARANT.names.cells, DECLARANT.names.y, 9);
-  page1.tick(declarant.residency === RESIDENCIES[0] ? DECLARANT.residentOfBulgaria : DECLARANT.residentOfOtherState);
-  if (declarant.otherParentWontUse) page1.tick(DECLARANT.otherParentWontUse);
+  const { declarant: fields } = layout;
+  page1.characters(declarant.idNumber, fields.id.cells, fields.id.y, 11);
+  page1.characters(ID_TYPE_CODES[declarant.idType] ?? "", fields.idCode.cells, fields.idCode.y, 11);
+  page1.names(declarant, fields.names.cells, fields.names.y, 9);
+  page1.tick(declarant.residency === RESIDENCIES[0] ? fields.residentOfBulgaria : fields.residentOfOtherState);
+  if (declarant.otherParentWontUse) page1.tick(fields.otherParentWontUse);
   if (declarant.noPublicDebts) {
-    page1.tick(DECLARANT.noPublicDebts);
+    page1.tick(fields.noPublicDebts);
     // "Към …….. 20…. г." – the date the declaration is handed to the employer.
-    const { dayAndMonth, year: yearSlot, y, baseline, size } = SUBMISSION_DATE;
+    const { dayAndMonth, year: yearSlot, y, baseline, size } = layout.submissionDate;
     page1.overwrite(`${day}.${month}.`, dayAndMonth, y, baseline, size);
     page1.overwrite(year.slice(-2), yearSlot, y, baseline, size);
   }
-  if (declarant.willFileAnnualReturn) page1.tick(DECLARANT.willFileAnnualReturn);
+  if (declarant.willFileAnnualReturn) page1.tick(fields.willFileAnnualReturn);
 
   // Part II – one table per child
-  children.slice(0, CHILD_TABLES.length).forEach((child, index) => {
-    const table = CHILD_TABLES[index];
+  children.slice(0, layout.childTables.length).forEach((child, index) => {
+    const table = layout.childTables[index];
 
     const basis = table.basis[BASES.indexOf(child.basis as (typeof BASES)[number])];
     if (basis) page1.tick(basis);
@@ -229,8 +221,12 @@ export async function fillPdf(data: FormData): Promise<Uint8Array> {
     }
   });
 
+  // Част III – attached documents
+  if (data.telkDecisionAttached && layout.telkDecision) page1.tick(layout.telkDecision);
+
   // Date next to the signature
-  pens[SIGNING_DATE.page].characters(day + month + year, SIGNING_DATE.cells, SIGNING_DATE.y, 9);
+  const { signingDate } = layout;
+  pens[signingDate.page].characters(day + month + year, signingDate.cells, signingDate.y, 9);
 
   return pdf.save();
 }

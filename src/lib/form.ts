@@ -1,11 +1,6 @@
-export const MAX_CHILDREN = 3;
-
 export const ID_TYPES = ["ЕГН", "ЛН", "ЛНЧ", "Служебен номер"] as const;
 
 export const RESIDENCIES = ["България", "Друга държава, членка на ЕС/ЕИП"] as const;
-
-/** The tax year the template declaration (Образец 2005) is issued for. */
-export const TAX_YEAR = 2026;
 
 /**
  * "Декларирам, че към 31.12 съм …" – in the order of checkboxes 1–6 of the
@@ -68,8 +63,8 @@ export interface OtherParent extends PersonName, Identifier {}
  * How the "other parent" part of a child's table is filled in:
  * - fill         – the user enters the other parent's data
  * - single       – the child has only one parent, so the part stays empty
- * - sameAsFirst  – children 2 and 3: the other parent is the one entered for child 1
- * - sameAsSecond – child 3: the other parent is the one entered for child 2
+ * - sameAsFirst  – the other parent is the one entered for child 1
+ * - sameAsSecond – child 3 (чл. 22в only): the other parent is the one entered for child 2
  */
 export type OtherParentMode = "fill" | "single" | "sameAsFirst" | "sameAsSecond";
 
@@ -97,6 +92,8 @@ export interface FormData {
    * printed in т. 6.1 and next to the signature.
    */
   submissionDate: string;
+  /** Част III (чл. 22г only): a copy of a valid ТЕЛК/НЕЛК decision is attached. */
+  telkDecisionAttached: boolean;
   /** The declarant confirmed awareness of the liability for declaring false data. */
   confirmed: boolean;
 }

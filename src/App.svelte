@@ -1,9 +1,11 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { MAX_CHILDREN, RESIDENCIES, TAX_YEAR, newChild, newDeclarant, reuseOptions, type FormData } from "./lib/form";
+  import { DECLARATIONS, type DeclarationKind } from "./lib/declarations";
+  import { RESIDENCIES, newChild, newDeclarant, reuseOptions, type FormData } from "./lib/form";
   import { fillPdf } from "./pdf";
   import Checkbox from "./lib/Checkbox.svelte";
   import DateField from "./lib/DateField.svelte";
+  import DeclarationPicker from "./lib/DeclarationPicker.svelte";
   import EmployerSection from "./lib/EmployerSection.svelte";
   import IdFields from "./lib/IdFields.svelte";
   import ChildSection from "./lib/ChildSection.svelte";
@@ -11,24 +13,44 @@
   import SelectField from "./lib/SelectField.svelte";
   import TextField from "./lib/TextField.svelte";
 
-  const data: FormData = $state({
+  const blankForm = (): FormData => ({
     declarant: newDeclarant(),
     employer: { eik: "", name: "" },
     children: [newChild()],
     submissionDate: new Date().toLocaleDateString("sv"), // today, as yyyy-mm-dd in local time
+    telkDecisionAttached: false,
     confirmed: false,
   });
 
-  let form: HTMLFormElement;
+  const data: FormData = $state(blankForm());
+
+  /** The declaration chosen in step 1; null while the choice is still to be made. */
+  let kind = $state<DeclarationKind | null>(null);
+  const declaration = $derived(kind && DECLARATIONS[kind]);
+
+  let form = $state<HTMLFormElement>();
   let addChildButton = $state<HTMLButtonElement>();
   let busy = $state(false);
   let employerPending = $state(false);
   let error = $state("");
 
+  /** The declaration the form was last filled in for; going back and choosing it again keeps the data. */
+  let lastKind: DeclarationKind | null = null;
+
+  function select(chosen: DeclarationKind) {
+    // A different declaration is a different form, so start over.
+    if (lastKind && lastKind !== chosen) {
+      Object.assign(data, blankForm());
+      error = "";
+    }
+    kind = lastKind = chosen;
+    window.scrollTo({ top: 0 });
+  }
+
   async function addChild() {
     data.children.push(newChild());
     await tick();
-    const section = [...form.querySelectorAll<HTMLElement>(".child")].at(-1)!;
+    const section = [...form!.querySelectorAll<HTMLElement>(".child")].at(-1)!;
     section.scrollIntoView({ behavior: "smooth", block: "start" });
     section.querySelector<HTMLElement>("select, input")?.focus({ preventScroll: true });
   }
@@ -55,7 +77,7 @@
     error = "";
     busy = true;
     try {
-      saveFile(await fillPdf($state.snapshot(data)), "deklaracia-chl-22v.pdf");
+      saveFile(await fillPdf(declaration!.kind, $state.snapshot(data)), declaration!.fileName);
     } catch (cause) {
       console.error(cause);
       error = "Възникна грешка при създаването на PDF файла. Моля, опитайте отново.";
@@ -68,7 +90,10 @@
 <main class="card">
   <header>
     <h1>Данъчни облекчения за деца</h1>
-    <p class="subtitle">Декларация по чл. 22в от ЗДДФЛ</p>
+    <p class="subtitle">{declaration ? declaration.subtitle : "Декларации по чл. 22в и чл. 22г от ЗДДФЛ"}</p>
+    {#if declaration}
+      <button type="button" class="btn-back" onclick={() => (kind = null)}>← Друг вид декларация</button>
+    {/if}
   </header>
 
   <aside class="privacy">
@@ -83,79 +108,90 @@
     </p>
   </aside>
 
-  <form bind:this={form} onsubmit={submit}>
-    <fieldset>
-      <legend>Данни за декларатора</legend>
+  {#if !declaration}
+    <DeclarationPicker onselect={select} />
+  {:else}
+    <form bind:this={form} onsubmit={submit}>
+      <fieldset>
+        <legend>Данни за декларатора</legend>
 
-      <IdFields bind:idType={data.declarant.idType} bind:idNumber={data.declarant.idNumber} />
-      <NameFields bind:person={data.declarant} autofill />
-      <SelectField label="Местно лице на" bind:value={data.declarant.residency} options={RESIDENCIES} required />
-    </fieldset>
+        <IdFields bind:idType={data.declarant.idType} bind:idNumber={data.declarant.idNumber} />
+        <NameFields bind:person={data.declarant} autofill />
+        <SelectField label="Местно лице на" bind:value={data.declarant.residency} options={RESIDENCIES} required />
+      </fieldset>
 
-    <EmployerSection bind:employer={data.employer} bind:pending={employerPending} />
+      <EmployerSection bind:employer={data.employer} bind:pending={employerPending} />
 
-    {#each data.children as child, index (child.key)}
-      <ChildSection
-        bind:child={data.children[index]}
-        number={index + 1}
-        reuse={reuseOptions(data.children, index)}
-        onremove={index > 0 ? () => removeChild(index) : undefined}
-      />
-    {/each}
+      {#each data.children as child, index (child.key)}
+        <ChildSection
+          bind:child={data.children[index]}
+          number={index + 1}
+          reuse={reuseOptions(data.children, index)}
+          disabled={declaration.forDisabledChildren}
+          onremove={index > 0 ? () => removeChild(index) : undefined}
+        />
+      {/each}
 
-    {#if data.children.length < MAX_CHILDREN}
-      <button bind:this={addChildButton} type="button" class="btn-secondary" onclick={addChild}>
+      {#if data.children.length < declaration.maxChildren}
+        <button bind:this={addChildButton} type="button" class="btn-secondary" onclick={addChild}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z" />
+          </svg>
+          Добави дете
+        </button>
+      {/if}
+
+      {#if declaration.forDisabledChildren}
+        <fieldset class="checks">
+          <legend>Приложени документи</legend>
+          <Checkbox
+            label="Копие на валидно решение на ТЕЛК/НЕЛК (документът се прилага само когато декларацията се представя пред работодателя по основното трудово правоотношение)"
+            bind:checked={data.telkDecisionAttached}
+          />
+        </fieldset>
+      {/if}
+
+      <fieldset class="checks declarations">
+        <legend>Декларации</legend>
+        <Checkbox label={declaration.otherParentStatement} bind:checked={data.declarant.otherParentWontUse} required />
+
+        <hr class="separator" />
+        <DateField label="Дата на представяне пред работодателя" bind:value={data.submissionDate} required />
+        <p class="choice-note">
+          Отбележете поне едно от двете <span class="req" aria-hidden="true">*</span>
+        </p>
+        <Checkbox
+          label="Към тази дата нямам подлежащи на принудително изпълнение публични задължения"
+          bind:checked={data.declarant.noPublicDebts}
+          required={!data.declarant.willFileAnnualReturn}
+          asterisk={false}
+        />
+        <Checkbox
+          label="Ще подавам годишна данъчна декларация по чл. 50 от ЗДДФЛ"
+          bind:checked={data.declarant.willFileAnnualReturn}
+          required={!data.declarant.noPublicDebts}
+          asterisk={false}
+        />
+
+        <hr class="separator" />
+        <Checkbox
+          label="Известно ми е, че за деклариране на неверни данни се носи наказателна отговорност по Наказателния кодекс"
+          bind:checked={data.confirmed}
+          required
+        />
+      </fieldset>
+
+      <p class="hint"><span class="req" aria-hidden="true">*</span> Задължително поле</p>
+
+      <button type="submit" disabled={busy || employerPending}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z" />
+          <path d="M11 4h2v8.2l2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V4ZM5 18h14v2H5v-2Z" />
         </svg>
-        Добави дете
+        Изтегли PDF
       </button>
-    {/if}
-
-    <fieldset class="checks declarations">
-      <legend>Декларации</legend>
-      <Checkbox
-        label={`Известно ми е, че мога да ползвам данъчното облекчение за деца, при условие че другият родител, съответно другият приемен родител, близък или роднина, няма да ползва намалението за ${TAX_YEAR} г.`}
-        bind:checked={data.declarant.otherParentWontUse}
-        required
-      />
-
-      <hr class="separator" />
-      <DateField label="Дата на представяне пред работодателя" bind:value={data.submissionDate} required />
-      <p class="choice-note">
-        Отбележете поне едно от двете <span class="req" aria-hidden="true">*</span>
-      </p>
-      <Checkbox
-        label="Към тази дата нямам подлежащи на принудително изпълнение публични задължения"
-        bind:checked={data.declarant.noPublicDebts}
-        required={!data.declarant.willFileAnnualReturn}
-        asterisk={false}
-      />
-      <Checkbox
-        label="Ще подавам годишна данъчна декларация по чл. 50 от ЗДДФЛ"
-        bind:checked={data.declarant.willFileAnnualReturn}
-        required={!data.declarant.noPublicDebts}
-        asterisk={false}
-      />
-
-      <hr class="separator" />
-      <Checkbox
-        label="Известно ми е, че за деклариране на неверни данни се носи наказателна отговорност по Наказателния кодекс"
-        bind:checked={data.confirmed}
-        required
-      />
-    </fieldset>
-
-    <p class="hint"><span class="req" aria-hidden="true">*</span> Задължително поле</p>
-
-    <button type="submit" disabled={busy || employerPending}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M11 4h2v8.2l2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V4ZM5 18h14v2H5v-2Z" />
-      </svg>
-      Изтегли PDF
-    </button>
-    <p id="status" role="status">{error}</p>
-  </form>
+      <p id="status" role="status">{error}</p>
+    </form>
+  {/if}
 </main>
 
 <footer>

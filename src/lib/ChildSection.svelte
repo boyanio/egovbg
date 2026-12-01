@@ -1,13 +1,6 @@
 <script lang="ts">
-  import {
-    BASES,
-    RESIDENCIES,
-    TAX_YEAR,
-    birthDateFromEgn,
-    type Child,
-    type OtherParentMode,
-    type ReuseOption,
-  } from "./form";
+  import { TAX_YEAR } from "./declarations";
+  import { BASES, RESIDENCIES, birthDateFromEgn, type Child, type OtherParentMode, type ReuseOption } from "./form";
   import Checkbox from "./Checkbox.svelte";
   import DateField from "./DateField.svelte";
   import IdFields from "./IdFields.svelte";
@@ -23,9 +16,11 @@
     onremove?: () => void;
     /** Earlier children whose other parent can be reused instead of entering one. */
     reuse?: ReuseOption[];
+    /** The child must have a disability of 50% or more (чл. 22г). */
+    disabled?: boolean;
   };
 
-  let { child = $bindable(), number, onremove, reuse = [] }: Props = $props();
+  let { child = $bindable(), number, onremove, reuse = [], disabled = false }: Props = $props();
 
   const today = new Date().toLocaleDateString("sv"); // yyyy-mm-dd in local time
 
@@ -54,6 +49,9 @@
     {/if}
   </div>
 
+  {#if disabled}
+    <p class="child-note">Дете с 50 и над 50 на сто вид и степен на увреждане</p>
+  {/if}
   <SelectField label={`Към 31.12.${TAX_YEAR} г. съм`} bind:value={child.basis} options={BASES} required />
   <IdFields bind:idType={child.idType} bind:idNumber={child.idNumber} />
   <NameFields bind:person={child} />
