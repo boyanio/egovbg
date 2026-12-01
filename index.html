@@ -1,47 +1,64 @@
 <!doctype html>
-<html lang="en">
+<html lang="bg">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>НАП: Данъчни облекчения за деца</title>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        max-width: 32rem;
-        margin: 4rem auto;
-        padding: 0 1rem;
-      }
-      form {
-        display: flex;
-        gap: 0.5rem;
-      }
-      input {
-        flex: 1;
-        padding: 0.5rem;
-        font-size: 1rem;
-      }
-      button {
-        padding: 0.5rem 1rem;
-        font-size: 1rem;
-      }
-      #status {
-        color: #b00020;
-        min-height: 1.5em;
-      }
-    </style>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <h1>Fill the PDF</h1>
-    <form id="form">
-      <input
-        id="text"
-        type="text"
-        placeholder="Text to print on the PDF"
-        required
-      />
-      <button id="submit" type="submit">Download PDF</button>
-    </form>
-    <p id="status" role="status"></p>
+    <main class="card">
+      <header>
+        <h1>Данъчни облекчения за деца</h1>
+        <p class="subtitle">Декларации по чл. 22в и чл. 22г от ЗДДФЛ</p>
+      </header>
+
+      <aside class="privacy">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.2 13.6-3.4-3.4 1.4-1.4 2 2 4.4-4.4 1.4 1.4-5.8 5.8Z"
+          />
+        </svg>
+        <p>
+          <strong>Вашите данни остават при вас.</strong>
+          Нищо не се изпраща към сървър – документът се попълва изцяло във вашия
+          браузър.
+        </p>
+      </aside>
+
+      <form id="form">
+        <label for="text">Текст</label>
+        <input
+          id="text"
+          type="text"
+          placeholder="Въведете текст за отпечатване върху документа"
+          autocomplete="off"
+          required
+        />
+        <button id="submit" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M11 4h2v8.2l2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V4ZM5 18h14v2H5v-2Z"
+            />
+          </svg>
+          Изтегли PDF
+        </button>
+        <p id="status" role="status"></p>
+      </form>
+    </main>
+
+    <footer>
+      <a class="github" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+          />
+        </svg>
+        Проект с отворен код в GitHub
+      </a>
+    </footer>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

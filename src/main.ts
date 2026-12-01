@@ -24,7 +24,7 @@ form.addEventListener("submit", async (event) => {
     saveFile(await fillPdf(input.value), "filled.pdf");
   } catch (error) {
     console.error(error);
-    status.textContent = "Could not generate the PDF. See the console for details.";
+    status.textContent = "Възникна грешка при създаването на PDF файла. Моля, опитайте отново.";
   } finally {
     button.disabled = false;
   }
