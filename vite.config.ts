@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 
 export default defineConfig({
-  base: "/egovbg/children-tax-relief/",
+  base: "/egov/tax-relief/",
   plugins: [svelte()],
   server: {
     // The Trade Register API sends no CORS headers, so the browser can only reach

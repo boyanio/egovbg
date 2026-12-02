@@ -26,6 +26,8 @@ export interface Declaration {
   forDisabledChildren: boolean;
   /** т. 5 of the declaration, worded as in the template. */
   otherParentStatement: string;
+  /** Extra information shown at the top of the form, if any. */
+  info?: string;
 }
 
 const otherParentCondition = `другият родител, съответно другият приемен родител, близък или роднина, няма да ползва намалението за ${TAX_YEAR} г.`;
@@ -52,6 +54,7 @@ export const DECLARATIONS: Readonly<Record<DeclarationKind, Declaration>> = {
     maxChildren: LAYOUT_22G.childTables.length,
     forDisabledChildren: true,
     otherParentStatement: `Известно ми е, че данъчното облекчение за деца с увреждания по чл. 22г от ЗДДФЛ се ползва, при условие че ${otherParentCondition}`,
+    info: "Родителите на деца с увреждания имат право да ползват и „Данъчно облекчение за деца“ – за целта е нужно да попълните и подадете на работодателя си общо две декларации: тази и „Декларация за деца“.",
   },
 };
 
