@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import { trackPdfGenerated } from "./lib/analytics";
   import { DECLARATIONS, type DeclarationKind } from "./lib/declarations";
   import { RESIDENCIES, newChild, newDeclarant, reuseOptions, type FormData } from "./lib/form";
   import { fillPdf } from "./pdf";
@@ -11,7 +12,6 @@
   import ChildSection from "./lib/ChildSection.svelte";
   import NameFields from "./lib/NameFields.svelte";
   import SelectField from "./lib/SelectField.svelte";
-  import TextField from "./lib/TextField.svelte";
 
   const blankForm = (): FormData => ({
     declarant: newDeclarant(),
@@ -78,6 +78,7 @@
     busy = true;
     try {
       saveFile(await fillPdf(declaration!.kind, $state.snapshot(data)), declaration!.fileName);
+      trackPdfGenerated(declaration!.kind);
     } catch (cause) {
       console.error(cause);
       error = "Възникна грешка при създаването на PDF файла. Моля, опитайте отново.";
@@ -97,9 +98,9 @@
   </header>
 
   <p class="intro">
-    Този формуляр ще ви помогне да попълните декларацията за данъчни облекчения за деца. След като попълните всички полета, 
-    ще можете да създадете финалния PDF документ, който трябва да подпишете и да представите пред вашия работодател. Преди 
-    това проверете внимателно всички въведени данни.
+    Този формуляр ще ви помогне да попълните декларацията за данъчни облекчения за деца. След като попълните всички
+    полета, ще можете да създадете финалния PDF документ, който трябва да подпишете и да представите пред вашия
+    работодател. Преди това проверете внимателно всички въведени данни.
   </p>
 
   {#if declaration?.info}
