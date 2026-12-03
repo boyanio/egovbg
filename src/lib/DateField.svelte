@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Calendar from "./Calendar.svelte";
   type Props = {
     label: string;
     /** ISO date (yyyy-mm-dd), or "" when empty or not a complete, real date. */
@@ -28,7 +29,9 @@
 
   let text = $state(toText(value));
   let input: HTMLInputElement;
-  let picker = $state<HTMLInputElement>();
+  let root: HTMLElement;
+  let calendarButton = $state<HTMLButtonElement>();
+  let open = $state(false);
 
   // Follow changes made from outside (a derived date, or the calendar), but
   // leave the text alone while the user is still typing an incomplete date.
@@ -60,15 +63,27 @@
     value = toIso(typed);
   }
 
-  function openCalendar() {
-    if (!picker) return;
-    picker.value = value;
-    if (picker.showPicker) picker.showPicker();
-    else picker.click();
+  function pick(iso: string) {
+    value = iso;
+    touched = true;
+    close();
+  }
+
+  /** Close the calendar and put focus back on the button that opened it. */
+  function close() {
+    open = false;
+    calendarButton?.focus();
   }
 </script>
 
-<div class="date-field">
+<!-- Clicking elsewhere, or tabbing out of the field, dismisses the calendar. -->
+<svelte:window onpointerdown={(event) => open && !root.contains(event.target as Node) && (open = false)} />
+
+<div
+  bind:this={root}
+  class="date-field"
+  onfocusout={(event) => open && !root.contains(event.relatedTarget as Node | null) && (open = false)}
+>
   <div class="field">
     <label for={id}>
       {label}
@@ -96,21 +111,23 @@
     <p id="{id}-hint" class="field-note" class:warn={showProblem} aria-live="polite">
       {showProblem ? problem : "Формат: дд.мм.гггг"}
     </p>
-    <button type="button" class="btn-calendar" onclick={openCalendar} aria-label={`Избери от календар: ${label}`}>
+    <button
+      bind:this={calendarButton}
+      type="button"
+      class="btn-calendar"
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-label={`Избери от календар: ${label}`}
+      onclick={() => (open = !open)}
+    >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM5 8h14V6H5v2Z"
         />
       </svg>
     </button>
-    <input
-      bind:this={picker}
-      class="calendar-anchor"
-      type="date"
-      tabindex="-1"
-      aria-hidden="true"
-      {max}
-      onchange={() => (value = picker?.value ?? "")}
-    />
+    {#if open}
+      <Calendar {label} {value} {max} onselect={pick} onclose={close} />
+    {/if}
   {/if}
 </div>
