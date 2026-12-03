@@ -5,6 +5,7 @@
   --text: #16202e;
   --muted: #5b6676;
   --border: #d5dbe5;
+  --control-border: #7b8696; /* 3:1 against the surfaces, for form controls */
   --accent: #1d5fd1;
   --accent-hover: #174fb0;
   --accent-text: #ffffff;
@@ -22,6 +23,7 @@
     --text: #e8ecf2;
     --muted: #9aa5b5;
     --border: #2f3a49;
+    --control-border: #6b7788;
     --accent: #5b9bff;
     --accent-hover: #7bafff;
     --accent-text: #0b1220;
@@ -75,6 +77,10 @@ svg {
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--shadow);
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
 }
 
 h1 {
@@ -190,7 +196,7 @@ legend {
   font: inherit;
   color: inherit;
   background-color: var(--field-bg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   transition:
     border-color 0.15s,
@@ -216,17 +222,21 @@ legend {
 
 .field input:focus,
 .field select:focus {
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
   background-color: var(--surface);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
-.field input:user-invalid {
+.field input:user-invalid,
+.field input[aria-invalid="true"] {
   border-color: var(--error);
 }
 
-.field input:user-invalid:focus {
+.field input:user-invalid:focus,
+.field input[aria-invalid="true"]:focus {
+  outline-color: var(--error);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 22%, transparent);
 }
 
@@ -238,8 +248,10 @@ legend {
   overflow: hidden;
   color: var(--muted);
   line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  /* An empty field's label may wrap onto a second line instead of being cut off. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   pointer-events: none;
   transform: translateY(-50%);
   transform-origin: left center;
@@ -254,6 +266,9 @@ legend {
 .field:has(select) label {
   /* The label is scaled down, so let it use the width that frees up. */
   right: auto;
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   width: calc((100% - 1.8rem) / 0.78);
   transform: translateY(-1.4rem) scale(0.78);
 }
@@ -262,7 +277,8 @@ legend {
   color: var(--accent);
 }
 
-.field:has(input:user-invalid) label {
+.field:has(input:user-invalid) label,
+.field:has(input[aria-invalid="true"]) label {
   color: var(--error);
 }
 
@@ -313,7 +329,7 @@ legend {
   font-weight: 600;
   line-height: 1.3;
   color: var(--muted);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   cursor: pointer;
   transition:
@@ -348,10 +364,17 @@ legend {
   clear: both;
 }
 
-.choice-note {
+.checks .either {
+  margin: 0;
+}
+
+.checks .either legend {
+  float: none;
+  width: auto;
   margin: 0.25rem 0 0.6rem;
   color: var(--muted);
   font-size: 0.9rem;
+  font-weight: 400;
 }
 
 .separator {
@@ -390,6 +413,10 @@ legend {
 .btn-calendar:hover {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.date-field .field-note {
+  margin: -0.4rem 0 0.75rem 0.25rem;
 }
 
 /* Invisible native date input: only there so the calendar popup has an anchor. */
@@ -431,7 +458,7 @@ legend {
   gap: 0.75rem;
   margin-bottom: 0.5rem;
   padding: 0.8rem 0.9rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   cursor: pointer;
   transition:
@@ -506,7 +533,8 @@ button:active {
   transform: translateY(1px);
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: progress;
 }
@@ -576,7 +604,11 @@ button:disabled {
 }
 
 #status:empty {
-  display: none;
+  margin: 0;
+}
+
+#status:not(.error) {
+  color: var(--muted);
 }
 
 footer {

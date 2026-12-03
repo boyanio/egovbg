@@ -36,11 +36,16 @@
     if (toIso(text) !== value) text = toText(value);
   });
 
-  $effect(() => {
+  let touched = $state(false);
+  const problem = $derived.by(() => {
     const iso = toIso(text);
-    let problem = "";
-    if (text.trim() && !iso) problem = "Въведете дата във формат дд.мм.гггг";
-    else if (iso && max && iso > max) problem = "Датата не може да е в бъдещето";
+    if (text.trim() && !iso) return "Въведете дата във формат дд.мм.гггг";
+    if (iso && max && iso > max) return "Датата не може да е в бъдещето";
+    return "";
+  });
+  const showProblem = $derived(touched && !!problem);
+
+  $effect(() => {
     input.setCustomValidity(readonly ? "" : problem);
   });
 
@@ -77,16 +82,21 @@
       inputmode="numeric"
       autocomplete="off"
       maxlength={10}
-      title="дд.мм.гггг"
+      aria-describedby={readonly ? undefined : `${id}-hint`}
+      aria-invalid={showProblem || undefined}
       value={text}
       oninput={onInput}
+      onblur={() => (touched = true)}
       {required}
       {readonly}
     />
   </div>
 
   {#if !readonly}
-    <button type="button" class="btn-calendar" onclick={openCalendar} aria-label="Избери от календар">
+    <p id="{id}-hint" class="field-note" class:warn={showProblem} aria-live="polite">
+      {showProblem ? problem : "Формат: дд.мм.гггг"}
+    </p>
+    <button type="button" class="btn-calendar" onclick={openCalendar} aria-label={`Избери от календар: ${label}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM5 8h14V6H5v2Z"

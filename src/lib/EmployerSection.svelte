@@ -19,6 +19,7 @@
    * typed   – a НАП service number, which cannot be looked up; the user types the name
    */
   let status = $state<"idle" | "loading" | "found" | "manual" | "typed">("idle");
+  const noteId = $props.id();
   let lookup: AbortController | undefined;
   const typesName = $derived(status === "manual" || status === "typed");
 
@@ -56,9 +57,9 @@
   }
 </script>
 
-<section class="section">
+<section class="section" role="group" aria-labelledby="{noteId}-title">
   <div class="section-head">
-    <h2>Данни за работодателя</h2>
+    <h2 id="{noteId}-title">Данни за работодателя</h2>
   </div>
 
   <TextField
@@ -68,12 +69,19 @@
     inputmode="numeric"
     maxlength={13}
     pattern={EMPLOYER_ID_PATTERN}
+    aria-describedby="{noteId}-note"
     title="ЕИК (9 или 13 цифри) или служебен номер от регистъра на НАП (10 цифри)"
     required
   />
-  <TextField label="Име на работодателя" bind:value={employer.name} readonly={!typesName} required={typesName} />
+  <TextField
+    label="Име на работодателя"
+    bind:value={employer.name}
+    readonly={!typesName}
+    required={typesName}
+    aria-describedby="{noteId}-note"
+  />
 
-  <p class="field-note" class:warn={status === "manual"} aria-live="polite">
+  <p id="{noteId}-note" class="field-note" class:warn={status === "manual"} aria-live="polite">
     {#if status === "loading"}
       Търсене в Търговския регистър…
     {:else if status === "manual"}
@@ -81,7 +89,8 @@
     {:else if status === "typed"}
       За служебен номер от НАП името се въвежда ръчно.
     {:else if status === "idle"}
-      Името се попълва автоматично от Търговския регистър по въведения ЕИК.
+      Въведете ЕИК (9 или 13 цифри) или служебен номер от НАП (10 цифри). За ЕИК името се попълва автоматично от
+      Търговския регистър.
     {/if}
   </p>
 </section>

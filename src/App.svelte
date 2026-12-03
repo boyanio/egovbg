@@ -30,6 +30,7 @@
 
   let form = $state<HTMLFormElement>();
   let addChildButton = $state<HTMLButtonElement>();
+  let stepHeading = $state<HTMLElement>();
   let busy = $state(false);
   let employerPending = $state(false);
   let error = $state("");
@@ -37,21 +38,32 @@
   /** The declaration the form was last filled in for; going back and choosing it again keeps the data. */
   let lastKind: DeclarationKind | null = null;
 
+  const scrollBehavior = (): ScrollBehavior =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+  /** Switching step replaces the focused button, so move focus to the new step's heading. */
+  async function goTo(next: DeclarationKind | null) {
+    kind = next;
+    window.scrollTo({ top: 0 });
+    await tick();
+    stepHeading?.focus({ preventScroll: true });
+  }
+
   function select(chosen: DeclarationKind) {
     // A different declaration is a different form, so start over.
     if (lastKind && lastKind !== chosen) {
       Object.assign(data, blankForm());
       error = "";
     }
-    kind = lastKind = chosen;
-    window.scrollTo({ top: 0 });
+    lastKind = chosen;
+    goTo(chosen);
   }
 
   async function addChild() {
     data.children.push(newChild());
     await tick();
     const section = [...form!.querySelectorAll<HTMLElement>(".child")].at(-1)!;
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    section.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     section.querySelector<HTMLElement>("select, input")?.focus({ preventScroll: true });
   }
 
@@ -74,6 +86,7 @@
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (busy || employerPending) return;
     error = "";
     busy = true;
     try {
@@ -86,16 +99,20 @@
       busy = false;
     }
   }
+
+  const status = $derived(
+    error || (employerPending ? "Изчаква се името на работодателя…" : busy ? "Създаване на PDF файла…" : ""),
+  );
 </script>
 
 <main class="card">
   <header>
     <h1>Данъчни облекчения за деца</h1>
-    <p class="subtitle">
+    <p class="subtitle" tabindex="-1" bind:this={stepHeading}>
       {declaration ? `Декларация по ${declaration.articleShort}` : "Декларации по чл. 22в и чл. 22г от ЗДДФЛ"}
     </p>
     {#if declaration}
-      <button type="button" class="btn-back" onclick={() => (kind = null)}>← Друг вид декларация</button>
+      <button type="button" class="btn-back" onclick={() => goTo(null)}>← Друг вид декларация</button>
     {/if}
   </header>
 
@@ -109,17 +126,17 @@
   </p>
 
   {#if declaration?.info}
-    <aside class="info">
+    <div class="info" role="note">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"
         />
       </svg>
       <p>{declaration.info}</p>
-    </aside>
+    </div>
   {/if}
 
-  <aside class="privacy">
+  <div class="privacy" role="note">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm-1.2 13.6-3.4-3.4 1.4-1.4 2 2 4.4-4.4 1.4 1.4-5.8 5.8Z"
@@ -129,7 +146,7 @@
       <strong>Вашите лични данни остават при вас!</strong>
       Нищо не се изпраща към сървър – документът се създава изцяло във вашия браузър.
     </p>
-  </aside>
+  </div>
 
   {#if !declaration}
     <DeclarationPicker onselect={select} />
@@ -180,21 +197,21 @@
 
         <hr class="separator" />
         <DateField label="Дата на представяне пред работодателя" bind:value={data.submissionDate} required />
-        <p class="choice-note">
-          Отбележете поне едно от двете <span class="req" aria-hidden="true">*</span>
-        </p>
-        <Checkbox
-          label="Към тази дата нямам подлежащи на принудително изпълнение публични задължения"
-          bind:checked={data.declarant.noPublicDebts}
-          required={!data.declarant.willFileAnnualReturn}
-          asterisk={false}
-        />
-        <Checkbox
-          label="Ще подавам годишна данъчна декларация по чл. 50 от ЗДДФЛ"
-          bind:checked={data.declarant.willFileAnnualReturn}
-          required={!data.declarant.noPublicDebts}
-          asterisk={false}
-        />
+        <fieldset class="either">
+          <legend>Отбележете поне едно от двете <span class="req" aria-hidden="true">*</span></legend>
+          <Checkbox
+            label="Към тази дата нямам подлежащи на принудително изпълнение публични задължения"
+            bind:checked={data.declarant.noPublicDebts}
+            required={!data.declarant.willFileAnnualReturn}
+            asterisk={false}
+          />
+          <Checkbox
+            label="Ще подавам годишна данъчна декларация по чл. 50 от ЗДДФЛ"
+            bind:checked={data.declarant.willFileAnnualReturn}
+            required={!data.declarant.noPublicDebts}
+            asterisk={false}
+          />
+        </fieldset>
 
         <hr class="separator" />
         <Checkbox
@@ -206,19 +223,18 @@
 
       <p class="hint"><span class="req" aria-hidden="true">*</span> Задължително поле</p>
 
-      <button type="submit" disabled={busy || employerPending}>
+      <button type="submit" aria-disabled={busy || employerPending} aria-describedby="status">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M11 4h2v8.2l2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V4ZM5 18h14v2H5v-2Z" />
         </svg>
         Изтегли PDF
       </button>
-      <p id="status" role="status">{error}</p>
+      <p id="status" role="status" class:error={!!error}>{status}</p>
     </form>
   {/if}
 </main>
 
 <footer>
-  <!-- svelte-ignore a11y_invalid_attribute (placeholder until the repository URL is known) -->
   <a class="github" href="https://github.com/boyanio/egovbg">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path

@@ -22,6 +22,7 @@
 
   let { child = $bindable(), number, onremove, reuse = [], disabled = false }: Props = $props();
 
+  const id = $props.id();
   const today = new Date().toLocaleDateString("sv"); // yyyy-mm-dd in local time
 
   const otherParentOptions = $derived<{ value: OtherParentMode; label: string }[]>([
@@ -41,11 +42,13 @@
   });
 </script>
 
-<section class="child">
+<section class="child" role="group" aria-labelledby="{id}-title">
   <div class="section-head">
-    <h2>Данни за дете {number}</h2>
+    <h2 id="{id}-title">Данни за дете {number}</h2>
     {#if onremove}
-      <button type="button" class="btn-remove" onclick={onremove}>Премахни</button>
+      <button type="button" class="btn-remove" aria-label={`Премахни дете ${number}`} onclick={onremove}>
+        Премахни
+      </button>
     {/if}
   </div>
 
@@ -72,7 +75,7 @@
 
   <fieldset class="sub">
     <legend>Данни за другия родител (приемен родител, близък или роднина)</legend>
-    <OptionButtons label="Данни за другия родител" options={otherParentOptions} bind:value={child.otherParentMode} />
+    <OptionButtons options={otherParentOptions} bind:value={child.otherParentMode} />
     {#if child.otherParentMode === "fill"}
       <IdFields bind:idType={child.otherParent.idType} bind:idNumber={child.otherParent.idNumber} />
       <NameFields bind:person={child.otherParent} />
