@@ -14,8 +14,8 @@ export interface Declaration {
   title: string;
   /** The legal basis and form number, shown under the title. */
   article: string;
-  /** Short name used in the page header. */
-  subtitle: string;
+  /** Short version of the legal basis. */
+  articleShort: string;
   /** Where each value goes on the template PDF. */
   layout: Layout;
   /** Name of the downloaded file. */
@@ -37,7 +37,7 @@ export const DECLARATIONS: Readonly<Record<DeclarationKind, Declaration>> = {
     kind: "22v",
     title: "Декларация за деца",
     article: `По чл. 22в, ал. 8 от ЗДДФЛ (образец 2005) - за ${TAX_YEAR} г.`,
-    subtitle: "Декларация по чл. 22в от ЗДДФЛ",
+    articleShort: "чл. 22в от ЗДДФЛ",
     layout: LAYOUT_22V,
     fileName: "deklaracia-chl-22v.pdf",
     maxChildren: LAYOUT_22V.childTables.length,
@@ -48,7 +48,7 @@ export const DECLARATIONS: Readonly<Record<DeclarationKind, Declaration>> = {
     kind: "22g",
     title: "Декларация за деца с увреждания",
     article: `По чл. 22г, ал. 7 от ЗДДФЛ (образец 2006) - за ${TAX_YEAR} г.`,
-    subtitle: "Декларация по чл. 22г от ЗДДФЛ за деца с увреждания",
+    articleShort: "чл. 22г от ЗДДФЛ за деца с увреждания",
     layout: LAYOUT_22G,
     fileName: "deklaracia-chl-22g.pdf",
     maxChildren: LAYOUT_22G.childTables.length,
