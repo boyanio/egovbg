@@ -8,7 +8,8 @@
  *   GET /egovbg/api/employer-lookup.php?eik=175187632
  *
  * which is forwarded to https://portal.registryagency.bg/CR/api/Deeds/<ЕИК>.
- * Status codes and the body (empty for an unknown ЕИК) are passed through.
+ * Only the company name is returned, as {"companyName": "..."}. An unknown ЕИК
+ * is answered with 200 and an empty body.
  */
 
 const UPSTREAM = 'https://portal.registryagency.bg/CR/api/Deeds/';
@@ -88,8 +89,17 @@ if ($body === false) {
     fail(502, 'Trade Register is unreachable');
 }
 
-http_response_code($status ?: 502);
+if ($status !== 200) {
+    fail($status ?: 502, 'Trade Register lookup failed');
+}
+
+$deed = $body === '' ? null : json_decode($body, true);
+$companyName = is_array($deed) ? ($deed['companyName'] ?? null) : null;
+
+http_response_code(200);
 header('Content-Type: application/json; charset=utf-8');
 // Company names rarely change; let browsers/CDNs reuse answers briefly.
 header('Cache-Control: public, max-age=3600');
-echo $body;
+if (is_string($companyName) && $companyName !== '') {
+    echo json_encode(['companyName' => $companyName], JSON_UNESCAPED_UNICODE);
+}

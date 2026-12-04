@@ -39,6 +39,6 @@ export async function lookupEmployerName(eik: string, signal?: AbortSignal): Pro
   const body = await response.text();
   if (!body) return null;
 
-  const deed: { fullName?: string; companyName?: string } = JSON.parse(body);
-  return deed.fullName || deed.companyName || null;
+  const { companyName }: { companyName?: string } = JSON.parse(body);
+  return companyName || null;
 }
