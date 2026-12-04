@@ -262,6 +262,22 @@
     height: 2.25rem;
   }
 
+  @media (pointer: coarse) {
+    .nav {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .head {
+      grid-template-columns: 2.75rem 1fr 5.5rem 2.75rem;
+    }
+
+    .head select {
+      height: 2.75rem;
+      font-size: 1rem;
+    }
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;

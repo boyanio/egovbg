@@ -40,13 +40,20 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 #app {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
-  padding: clamp(1.5rem, 8vh, 5rem) 1rem 2rem;
+  padding: clamp(1.5rem, 8vh, 5rem) max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
 }
 
 body {
@@ -676,4 +683,66 @@ footer {
   margin: -0.5rem 0 1rem;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+/* Phones and other touch screens: bigger tap targets, full-width actions. */
+@media (max-width: 35.99rem) {
+  #app {
+    padding-top: 1rem;
+  }
+
+  .card {
+    padding: 1.1rem 1rem;
+    border-radius: 12px;
+  }
+
+  form button[type="submit"],
+  .btn-secondary {
+    width: 100%;
+  }
+
+  .section-head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .field input,
+  .field select {
+    height: 3.75rem;
+  }
+
+  .field label {
+    top: 1.875rem;
+  }
+
+  .option {
+    min-height: 3rem;
+  }
+
+  .check {
+    padding: 0.9rem;
+  }
+
+  .check input {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0;
+  }
+
+  .btn-calendar {
+    top: 0.625rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .btn-remove,
+  .btn-back {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  .btn-secondary {
+    min-height: 3rem;
+  }
 }
